@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบติดตามงาน & แดชบอร์ดสรุปสถานะ (Survey / นิติฯ / คีย์ข้อมูล)</title>
+    <title>ระบบติดตามงาน & แดชบอร์ดสรุปสถานะ (Online Sync)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt & Sarabun -->
@@ -18,16 +18,6 @@
                 extend: {
                     fontFamily: {
                         sans: ['Prompt', 'Sarabun', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            900: '#1e3a8a',
-                        }
                     }
                 }
             }
@@ -38,7 +28,6 @@
             font-family: 'Prompt', 'Sarabun', sans-serif;
             background-color: #f8fafc;
         }
-        /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -66,13 +55,23 @@
                         <i data-lucide="clipboard-check" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <h1 class="text-xl font-bold text-slate-900 tracking-tight">Work & Survey Tracker</h1>
-                        <p class="text-xs text-slate-500">ระบบติดตามงานเซอร์เวย์ นิติบุคคล และคีย์ข้อมูลรวมศูนย์</p>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Work & Survey Tracker</h1>
+                            <span id="syncBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online Sync
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500">ระบบติดตามงานเซอร์เวย์ นิติบุคคล และคีย์ข้อมูลรวมศูนย์ (ซิงก์ข้ามเครื่อง)</p>
                     </div>
                 </div>
 
                 <!-- Action Toolbar -->
                 <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="fetchTasksFromCloud(true)" id="refreshBtn" title="ดึงข้อมูลล่าสุดจาก Google Sheets" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs sm:text-sm px-3 py-2.5 rounded-xl transition-colors">
+                        <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
+                        <span class="hidden md:inline">รีเฟรชข้อมูล</span>
+                    </button>
+
                     <button onclick="openTaskModal()" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm transition-all active:scale-95">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
                         <span>เพิ่มงานใหม่</span>
@@ -82,37 +81,30 @@
 
                     <button onclick="exportCSV()" title="ดาวน์โหลดไฟล์เปิดใน Excel" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-medium text-xs sm:text-sm px-3 py-2.5 rounded-xl transition-colors">
                         <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                        <span>Export Excel (CSV)</span>
+                        <span>Export CSV</span>
                     </button>
 
-                    <!-- Backup / Restore Dropdown -->
-                    <div class="relative inline-block text-left">
-                        <button onclick="toggleBackupMenu()" id="backupMenuBtn" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs sm:text-sm px-3 py-2.5 rounded-xl transition-colors">
-                            <i data-lucide="database" class="w-4 h-4"></i>
-                            <span class="hidden md:inline">จัดการข้อมูล</span>
-                            <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <div id="backupMenu" class="hidden origin-top-right absolute right-0 mt-2 w-56 rounded-2xl shadow-lg bg-white ring-1 ring-black ring-opacity-5 divide-y divide-slate-100 z-40">
-                            <div class="py-1.5">
-                                <button onclick="exportJSON(); toggleBackupMenu();" class="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2">
-                                    <i data-lucide="download" class="w-4 h-4 text-blue-600"></i> สำรองข้อมูล (JSON)
-                                </button>
-                                <label class="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
-                                    <i data-lucide="upload" class="w-4 h-4 text-indigo-600"></i> กู้คืนข้อมูล (JSON)
-                                    <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importJSON(event)">
-                                </label>
-                            </div>
-                            <div class="py-1.5">
-                                <button onclick="confirmResetData(); toggleBackupMenu();" class="w-full text-left px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2">
-                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> รีเซ็ตเป็นข้อมูลตัวอย่าง
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+                    <button onclick="openConfigModal()" title="ตั้งค่าลิงก์ Google Sheets" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs sm:text-sm px-3 py-2.5 rounded-xl transition-colors">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span class="hidden lg:inline">ตั้งค่าฐานข้อมูล</span>
+                    </button>
                 </div>
             </div>
         </div>
     </header>
+
+    <!-- Setup Warning Banner (Shown if Google Apps Script URL is not set) -->
+    <div id="setupBanner" class="hidden bg-amber-50 border-b border-amber-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-amber-900">
+            <div class="flex items-center gap-2">
+                <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <span>ยังไม่ได้ใส่ลิงก์ Google Apps Script (ขณะนี้กำลังแสดงข้อมูลตัวอย่างในเครื่อง)</span>
+            </div>
+            <button onclick="openConfigModal()" class="inline-flex items-center gap-1 font-semibold text-amber-800 underline hover:text-amber-950 self-start sm:self-auto">
+                ใส่ลิงก์เชื่อมต่อตอนนี้ →
+            </button>
+        </div>
+    </div>
 
     <!-- Main Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -122,6 +114,7 @@
             <div class="flex items-center gap-2 text-sm text-slate-600">
                 <i data-lucide="calendar" class="w-4 h-4 text-blue-600"></i>
                 <span>ข้อมูลอ้างอิง ณ วันที่: <strong id="currentDateDisplay" class="text-slate-900"></strong></span>
+                <span id="lastSyncText" class="text-xs text-slate-400 ml-2"></span>
             </div>
             <div class="flex items-center gap-3 text-xs text-slate-500">
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> ค้าง > 30 วัน</span>
@@ -132,7 +125,6 @@
 
         <!-- 1. Summary KPI Cards -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Total Tasks -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
                 <div class="flex items-center justify-between">
                     <div>
@@ -146,7 +138,6 @@
                 <p id="kpiCategoryBreakdown" class="text-xs text-slate-500 mt-3 truncate">รวมทุกหมวดหมู่งาน</p>
             </div>
 
-            <!-- Completed Tasks -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
                 <div class="flex items-center justify-between">
                     <div>
@@ -162,7 +153,6 @@
                 </div>
             </div>
 
-            <!-- Pending Tasks -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
                 <div class="flex items-center justify-between">
                     <div>
@@ -176,7 +166,6 @@
                 <p id="kpiPendingSub" class="text-xs text-slate-500 mt-3">ต้องติดตามและอัปเดตสถานะ</p>
             </div>
 
-            <!-- Max Pending Days -->
             <div class="bg-white p-5 rounded-2xl border border-rose-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
                 <div class="flex items-center justify-between">
                     <div>
@@ -194,7 +183,7 @@
             </div>
         </section>
 
-        <!-- Pending Highlights / Bottleneck Insights -->
+        <!-- 2. Pending Highlights / Bottleneck Insights -->
         <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-amber-50/70 via-white to-white">
                 <div class="flex items-center gap-2.5">
@@ -212,13 +201,12 @@
             </div>
 
             <div id="pendingInsightsContainer" class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Populated dynamically by JS -->
+                <!-- Populated dynamically -->
             </div>
         </section>
 
         <!-- 3. Tabs, Filters & Search Bar -->
         <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <!-- Category Tabs -->
             <div class="border-b border-slate-200 px-4 pt-3 flex items-center gap-1 overflow-x-auto no-scrollbar" id="categoryTabs">
                 <button data-cat="ALL" onclick="setCategoryFilter('ALL')" class="tab-btn active px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap transition-colors flex items-center gap-2">
                     <span>ทั้งหมด</span>
@@ -238,9 +226,7 @@
                 </button>
             </div>
 
-            <!-- Search and Status Filter Controls -->
             <div class="p-4 bg-slate-50/60 border-b border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <!-- Status Segmented Control -->
                 <div class="inline-flex p-1 bg-slate-200/70 rounded-xl self-start">
                     <button onclick="setStatusFilter('ALL')" id="statusFilter-ALL" class="status-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">
                         ทั้งหมด
@@ -253,7 +239,6 @@
                     </button>
                 </div>
 
-                <!-- Search Input & Sort -->
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 md:max-w-lg">
                     <div class="relative flex-1">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -305,15 +290,12 @@
         </section>
     </main>
 
-    <!-- 2. Add / Edit Task Modal -->
-    <div id="taskModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <!-- Add / Edit Task Modal -->
+    <div id="taskModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
         <div class="flex items-end sm:items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <!-- Backdrop -->
             <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" onclick="closeTaskModal()"></div>
-
             <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
-            <!-- Modal Panel -->
             <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl w-full border border-slate-200">
                 <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
@@ -331,7 +313,6 @@
                     <input type="hidden" id="taskId">
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Category -->
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">หมวดหมู่งาน <span class="text-rose-500">*</span></label>
                             <select id="taskCategory" required class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
@@ -341,7 +322,6 @@
                             </select>
                         </div>
 
-                        <!-- Project Name -->
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อโครงการ / รหัสโครงการ <span class="text-rose-500">*</span></label>
                             <input type="text" id="taskProject" required list="projectSuggestions" placeholder="เช่น ลุมพินี วิลล์ แจ้งวัฒนะ-ปากเกร็ด, UD2-BS" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
@@ -357,14 +337,12 @@
                         </div>
                     </div>
 
-                    <!-- Task Details -->
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">รายละเอียดงาน / เลขห้อง / จำนวนห้อง <span class="text-rose-500">*</span></label>
                         <input type="text" id="taskDetail" required placeholder="เช่น ห้องCon และ POA27-30, ห้องโต้แย้ง 9 ห้อง, เอกสารครบ (6 ห้อง)" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Assignee / Contact -->
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">ผู้รับผิดชอบ / ติดตามไปยัง</label>
                             <input type="text" id="taskAssignee" list="assigneeSuggestions" placeholder="เช่น คุณฐนัญศักดิ์, คุณขวัญมนัส, นิติบุคคล" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
@@ -376,7 +354,6 @@
                             </datalist>
                         </div>
 
-                        <!-- Start / Follow-up Date -->
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">วันที่เริ่มงาน / เมลติดตาม / เอกสารครบ <span class="text-rose-500">*</span></label>
                             <input type="date" id="taskStartDate" required class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
@@ -384,7 +361,6 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Status -->
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">สถานะปัจจุบัน <span class="text-rose-500">*</span></label>
                             <select id="taskStatus" onchange="handleModalStatusChange()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
@@ -397,14 +373,12 @@
                             </select>
                         </div>
 
-                        <!-- Completed Date -->
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">วันที่เสร็จสิ้น (ถ้าเสร็จแล้ว)</label>
                             <input type="date" id="taskCompletedDate" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                         </div>
                     </div>
 
-                    <!-- Issue / Note / Link -->
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">ประเด็นที่ติดค้าง / หมายเหตุ / ลิงก์เอกสาร</label>
                         <textarea id="taskNote" rows="2" placeholder="ระบุเหตุผลที่ยังค้าง ติดประเด็นอะไร หรือวางลิงก์ Google Drive / OneDrive ได้ที่นี่..." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
@@ -414,7 +388,7 @@
                         <button type="button" onclick="closeTaskModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
                             ยกเลิก
                         </button>
-                        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all flex items-center gap-2">
+                        <button type="submit" id="saveTaskBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all flex items-center gap-2">
                             <i data-lucide="save" class="w-4 h-4"></i>
                             <span>บันทึกข้อมูล</span>
                         </button>
@@ -424,7 +398,41 @@
         </div>
     </div>
 
-    <!-- Custom Confirmation Dialog Modal (No native alert/confirm) -->
+    <!-- Config Google Apps Script URL Modal -->
+    <div id="configModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 text-center">
+            <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" onclick="closeConfigModal()"></div>
+            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:max-w-lg w-full p-6 z-10 border border-slate-200">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 rounded-xl bg-blue-100 text-blue-600">
+                            <i data-lucide="database" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">เชื่อมต่อฐานข้อมูล Google Sheets</h3>
+                    </div>
+                    <button onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="mt-4 space-y-3 text-xs text-slate-600">
+                    <p>วางลิงก์ <strong>Web App URL</strong> ที่ได้จากการ Deploy Google Apps Script (ขึ้นต้นด้วย <code class="bg-slate-100 px-1 py-0.5 rounded">https://script.google.com/macros/s/.../exec</code>)</p>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+                        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/XXXXX/exec" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                    <p class="text-[11px] text-slate-400">* หากต้องการให้ทุกคนเปิดลิงก์เว็บแล้วเชื่อมต่อทันทีโดยไม่ต้องมากรอกเอง แนะนำให้นำ URL ไปใส่ในตัวแปร <code>DEFAULT_SCRIPT_URLhttps://script.google.com/macros/s/AKfycbzNn0SyefDYPwGLgWYnh1e84BF_Oi7Bkgp4cW_wizKrQzZxGWQVXn9DqgOG00Jspb4Q/exec
+                </div>
+
+                <div class="mt-6 flex justify-end gap-2.5">
+                    <button onclick="closeConfigModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+                    <button onclick="saveScriptUrlConfig()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white">บันทึกและเชื่อมต่อ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Dialog Modal -->
     <div id="confirmModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
         <div class="flex items-center justify-center min-h-screen px-4 text-center">
             <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" onclick="closeConfirmModal()"></div>
@@ -446,6 +454,14 @@
         </div>
     </div>
 
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/20 backdrop-blur-[1px] flex items-center justify-center">
+        <div class="bg-white px-5 py-3.5 rounded-2xl shadow-xl border border-slate-200 flex items-center gap-3">
+            <div class="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+            <span id="loadingText" class="text-sm font-medium text-slate-700">กำลังซิงก์ข้อมูลกับ Google Sheets...</span>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
@@ -455,10 +471,14 @@
     </div>
 
     <script>
-        // ==========================================
-        // 1. STATE & INITIAL SAMPLE DATA (FROM EXCEL)
-        // ==========================================
-        const STORAGE_KEY = 'work_survey_juristic_tracker_v1';
+        // =========================================================================
+        // 1. ตั้งค่าลิงก์ GOOGLE APPS SCRIPT WEB APP URL ตรงนี้ (สำคัญ!)
+        // =========================================================================
+        // นำ URL ที่ได้จากการ Deploy Google Apps Script มาวางแทนที่คำว่า PASTE_YOUR_WEB_APP_URL_HERE
+        const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNn0SyefDYPwGLgWYnh1e84BF_Oi7Bkgp4cW_wizKrQzZxGWQVXn9DqgOG00Jspb4Q/exec";
+
+        const URL_STORAGE_KEY = 'work_tracker_gas_url_v1';
+        const LOCAL_BACKUP_KEY = 'work_survey_juristic_tracker_online_cache_v1';
 
         const CATEGORY_META = {
             'SURVEY': {
@@ -487,7 +507,7 @@
             'เสร็จสิ้น'
         ];
 
-        const INITIAL_TASKS = [
+        const SAMPLE_TASKS = [
             {
                 id: 'task-1',
                 category: 'SURVEY',
@@ -571,6 +591,21 @@
         let currentCategoryFilter = 'ALL';
         let currentStatusFilter = 'ALL';
 
+        function getScriptUrl() {
+            if (DEFAULT_SCRIPT_URL && DEFAULT_SCRIPT_URL.startsWith('http')) {
+                return DEFAULT_SCRIPT_URL.trim();
+            }
+            const saved = localStorage.getItem(URL_STORAGE_KEY);
+            if (saved && saved.startsWith('http')) {
+                return saved.trim();
+            }
+            return '';
+        }
+
+        function isCloudConnected() {
+            return Boolean(getScriptUrl());
+        }
+
         // ==========================================
         // 2. DATE & CALCULATION HELPERS
         // ==========================================
@@ -582,10 +617,19 @@
             return `${year}-${month}-${day}`;
         }
 
+        function normalizeDateStr(val) {
+            if (!val) return '';
+            const s = String(val).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            if (s.includes('T')) return s.split('T')[0];
+            return s;
+        }
+
         function formatThaiDate(dateStr) {
-            if (!dateStr) return '-';
-            const parts = dateStr.split('-');
-            if (parts.length !== 3) return dateStr;
+            const clean = normalizeDateStr(dateStr);
+            if (!clean) return '-';
+            const parts = clean.split('-');
+            if (parts.length !== 3) return clean;
             const yearBE = parseInt(parts[0], 10) + 543;
             const monthsShort = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
             const monthName = monthsShort[parseInt(parts[1], 10) - 1] || parts[1];
@@ -594,11 +638,15 @@
         }
 
         function calculateDaysElapsed(task) {
-            if (!task.startDate) return 0;
-            const start = new Date(task.startDate + 'T00:00:00');
+            const startClean = normalizeDateStr(task.startDate);
+            if (!startClean) return 0;
+            const start = new Date(startClean + 'T00:00:00');
+            if (isNaN(start.getTime())) return 0;
+
             let end;
-            if (task.status === 'เสร็จสิ้น' && task.completedDate) {
-                end = new Date(task.completedDate + 'T00:00:00');
+            const compClean = normalizeDateStr(task.completedDate);
+            if (task.status === 'เสร็จสิ้น' && compClean) {
+                end = new Date(compClean + 'T00:00:00');
             } else {
                 end = new Date(getTodayStr() + 'T00:00:00');
             }
@@ -617,7 +665,6 @@
                 .replace(/'/g, '&#039;');
         }
 
-        // Convert URLs inside notes into clickable links
         function formatNoteWithLinks(text) {
             if (!text) return '<span class="text-slate-400 italic">-</span>';
             const escaped = escapeHTML(text);
@@ -626,29 +673,111 @@
         }
 
         // ==========================================
-        // 3. STORAGE MANAGEMENT
+        // 3. GOOGLE SHEETS API SYNC
         // ==========================================
-        function loadTasks() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    tasks = JSON.parse(raw);
-                } else {
-                    tasks = JSON.parse(JSON.stringify(INITIAL_TASKS));
-                    saveTasks();
-                }
-            } catch (e) {
-                console.error('Error loading tasks:', e);
-                tasks = JSON.parse(JSON.stringify(INITIAL_TASKS));
+        function setLoading(show, text = 'กำลังซิงก์ข้อมูลกับ Google Sheets...') {
+            const overlay = document.getElementById('loadingOverlay');
+            const loadingText = document.getElementById('loadingText');
+            loadingText.textContent = text;
+            if (show) {
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
             }
         }
 
-        function saveTasks() {
+        function updateConnectionUI() {
+            const connected = isCloudConnected();
+            const banner = document.getElementById('setupBanner');
+            const badge = document.getElementById('syncBadge');
+
+            if (connected) {
+                banner.classList.add('hidden');
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Google Sheets Sync';
+            } else {
+                banner.classList.remove('hidden');
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> โหมดออฟไลน์ (ยังไม่เชื่อมชีท)';
+            }
+        }
+
+        async function fetchTasksFromCloud(showNotification = false) {
+            updateConnectionUI();
+            const url = getScriptUrl();
+
+            if (!url) {
+                const cached = localStorage.getItem(LOCAL_BACKUP_KEY);
+                tasks = cached ? JSON.parse(cached) : JSON.parse(JSON.stringify(SAMPLE_TASKS));
+                renderApp();
+                return;
+            }
+
+            const refreshIcon = document.getElementById('refreshIcon');
+            if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-            } catch (e) {
-                console.error('Error saving tasks:', e);
-                showToast('ไม่สามารถบันทึกข้อมูลลงเบราว์เซอร์ได้', 'error');
+                const response = await fetch(`${url}?action=list&_t=${Date.now()}`);
+                const result = await response.json();
+
+                if (result.status === 'success' && Array.isArray(result.data)) {
+                    tasks = result.data.map(item => ({
+                        id: String(item.id || ''),
+                        category: item.category || 'SURVEY',
+                        project: item.project || '',
+                        detail: item.detail || '',
+                        assignee: item.assignee || '-',
+                        startDate: normalizeDateStr(item.startDate),
+                        status: item.status || 'ยังไม่ได้รับ',
+                        completedDate: normalizeDateStr(item.completedDate),
+                        note: item.note || ''
+                    }));
+                    localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(tasks));
+                    const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                    document.getElementById('lastSyncText').textContent = `(อัปเดตล่าสุด ${timeStr} น.)`;
+                    if (showNotification) showToast('ดึงข้อมูลล่าสุดจาก Google Sheets เรียบร้อยแล้ว');
+                } else {
+                    throw new Error(result.message || 'รูปแบบข้อมูลไม่ถูกต้อง');
+                }
+            } catch (err) {
+                console.error('Fetch error:', err);
+                showToast('เชื่อมต่อ Google Sheets ไม่สำเร็จ แสดงข้อมูลแคชล่าสุดแทน', 'error');
+                const cached = localStorage.getItem(LOCAL_BACKUP_KEY);
+                if (cached) tasks = JSON.parse(cached);
+            } finally {
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                renderApp();
+            }
+        }
+
+        async function sendActionToCloud(payload) {
+            const url = getScriptUrl();
+            if (!url) {
+                // Local fallback mode
+                localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(tasks));
+                renderApp();
+                return true;
+            }
+
+            setLoading(true, 'กำลังบันทึกข้อมูลลง Google Sheets...');
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                if (result.status !== 'success') {
+                    throw new Error(result.message || 'เกิดข้อผิดพลาดในการบันทึก');
+                }
+                await fetchTasksFromCloud(false);
+                return true;
+            } catch (err) {
+                console.error('Sync error:', err);
+                showToast('ไม่สามารถบันทึกลง Google Sheets ได้ กรุณาลองใหม่', 'error');
+                return false;
+            } finally {
+                setLoading(false);
             }
         }
 
@@ -656,7 +785,6 @@
         // 4. RENDERING DASHBOARD, HIGHLIGHTS & TABLE
         // ==========================================
         function renderApp() {
-            // Update Header Date
             const now = new Date();
             const thaiFullDate = now.toLocaleDateString('th-TH', {
                 weekday: 'long',
@@ -682,22 +810,19 @@
             document.getElementById('kpiCompleted').textContent = completedTasks.length;
             document.getElementById('kpiPending').textContent = pendingTasks.length;
 
-            // Progress Bar
             const pct = total > 0 ? Math.round((completedTasks.length / total) * 100) : 0;
+            const pendingPct = total > 0 ? Math.round((pendingTasks.length / total) * 100) : 0;
             document.getElementById('kpiProgressBar').style.width = `${pct}%`;
 
-            // Category breakdown text
             const surveyCount = tasks.filter(t => t.category === 'SURVEY').length;
             const juristicCount = tasks.filter(t => t.category === 'JURISTIC').length;
             const dataCount = tasks.filter(t => t.category === 'DATA_ENTRY').length;
             document.getElementById('kpiCategoryBreakdown').textContent = `เซอร์เวย์ ${surveyCount} • นิติฯ ${juristicCount} • คีย์ข้อมูล ${dataCount}`;
 
-            // Pending subtext
             document.getElementById('kpiPendingSub').textContent = pendingTasks.length > 0
-                ? `คิดเป็น ${100 - pct}% ของงานทั้งหมด`
+                ? `คิดเป็น ${pendingPct}% ของงานทั้งหมด`
                 : 'ยอดเยี่ยม! ไม่มีงานค้างในระบบ';
 
-            // Max Pending Days
             if (pendingTasks.length > 0) {
                 let maxTask = pendingTasks[0];
                 let maxDays = calculateDaysElapsed(maxTask);
@@ -745,16 +870,13 @@
                 const days = task.daysElapsed;
                 let borderClass = 'border-slate-200 bg-white';
                 let dayBadgeClass = 'bg-sky-100 text-sky-800 border-sky-200';
-                let urgencyLabel = 'ปกติ';
 
                 if (days > 30) {
                     borderClass = 'border-rose-200 bg-rose-50/30';
                     dayBadgeClass = 'bg-rose-100 text-rose-800 border-rose-200';
-                    urgencyLabel = 'ค้างนานมาก';
                 } else if (days >= 15) {
                     borderClass = 'border-amber-200 bg-amber-50/30';
                     dayBadgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
-                    urgencyLabel = 'เร่งติดตาม';
                 }
 
                 const catMeta = CATEGORY_META[task.category] || CATEGORY_META.SURVEY;
@@ -778,7 +900,6 @@
                                 ${escapeHTML(task.detail)}
                             </p>
 
-                            <!-- Issue / Note Box -->
                             <div class="mt-2.5 p-2.5 rounded-lg bg-white/90 border border-slate-200/80 text-xs text-slate-600">
                                 <span class="font-semibold text-slate-700">ประเด็น/สถานะ:</span>
                                 <span class="text-amber-700 font-medium">[${escapeHTML(task.status)}]</span>
@@ -814,7 +935,6 @@
             const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
             const sortBy = document.getElementById('sortSelect').value;
 
-            // Toggle clear search button
             const clearBtn = document.getElementById('clearSearchBtn');
             if (searchQuery) {
                 clearBtn.classList.remove('hidden');
@@ -822,20 +942,10 @@
                 clearBtn.classList.add('hidden');
             }
 
-            // Filter tasks
             let filtered = tasks.filter(task => {
-                // Category filter
-                if (currentCategoryFilter !== 'ALL' && task.category !== currentCategoryFilter) {
-                    return false;
-                }
-                // Status filter
-                if (currentStatusFilter === 'PENDING' && task.status === 'เสร็จสิ้น') {
-                    return false;
-                }
-                if (currentStatusFilter === 'COMPLETED' && task.status !== 'เสร็จสิ้น') {
-                    return false;
-                }
-                // Search filter
+                if (currentCategoryFilter !== 'ALL' && task.category !== currentCategoryFilter) return false;
+                if (currentStatusFilter === 'PENDING' && task.status === 'เสร็จสิ้น') return false;
+                if (currentStatusFilter === 'COMPLETED' && task.status !== 'เสร็จสิ้น') return false;
                 if (searchQuery) {
                     const haystack = `${task.project} ${task.detail} ${task.assignee} ${task.status} ${task.note}`.toLowerCase();
                     if (!haystack.includes(searchQuery)) return false;
@@ -843,13 +953,11 @@
                 return true;
             });
 
-            // Sort tasks
             filtered.sort((a, b) => {
                 const daysA = calculateDaysElapsed(a);
                 const daysB = calculateDaysElapsed(b);
 
                 if (sortBy === 'PENDING_DESC') {
-                    // Put pending first sorted by days desc, then completed
                     if (a.status === 'เสร็จสิ้น' && b.status !== 'เสร็จสิ้น') return 1;
                     if (a.status !== 'เสร็จสิ้น' && b.status === 'เสร็จสิ้น') return -1;
                     return daysB - daysA;
@@ -878,7 +986,6 @@
                 const days = calculateDaysElapsed(task);
                 const catMeta = CATEGORY_META[task.category] || CATEGORY_META.SURVEY;
 
-                // Duration Badge
                 let durationBadge = '';
                 if (isCompleted) {
                     durationBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -898,7 +1005,6 @@
                     </span>`;
                 }
 
-                // Status Select Styling
                 let statusSelectClass = 'bg-amber-50 text-amber-800 border-amber-300';
                 if (isCompleted) {
                     statusSelectClass = 'bg-emerald-50 text-emerald-800 border-emerald-300';
@@ -961,7 +1067,7 @@
         }
 
         // ==========================================
-        // 5. FILTER & INTERACTION HANDLERS
+        // 5. INTERACTION HANDLERS
         // ==========================================
         function setCategoryFilter(cat) {
             currentCategoryFilter = cat;
@@ -1000,26 +1106,24 @@
             renderApp();
         }
 
-        function quickChangeStatus(id, newStatus) {
+        async function quickChangeStatus(id, newStatus) {
             const idx = tasks.findIndex(t => t.id === id);
             if (idx === -1) return;
 
-            tasks[idx].status = newStatus;
+            const updated = { ...tasks[idx], status: newStatus };
             if (newStatus === 'เสร็จสิ้น') {
-                if (!tasks[idx].completedDate) {
-                    tasks[idx].completedDate = getTodayStr();
-                }
+                if (!updated.completedDate) updated.completedDate = getTodayStr();
             } else {
-                tasks[idx].completedDate = '';
+                updated.completedDate = '';
             }
 
-            saveTasks();
-            renderApp();
-            showToast(`อัปเดตสถานะเป็น "${newStatus}" แล้ว`);
+            tasks[idx] = updated;
+            const ok = await sendActionToCloud({ action: 'update', task: updated });
+            if (ok) showToast(`อัปเดตสถานะเป็น "${newStatus}" แล้ว`);
         }
 
         // ==========================================
-        // 6. MODAL ADD / EDIT / DELETE
+        // 6. MODAL ADD / EDIT / DELETE / CONFIG
         // ==========================================
         function openTaskModal(id = null) {
             const modal = document.getElementById('taskModal');
@@ -1037,9 +1141,9 @@
                 document.getElementById('taskProject').value = task.project;
                 document.getElementById('taskDetail').value = task.detail;
                 document.getElementById('taskAssignee').value = task.assignee === '-' ? '' : task.assignee;
-                document.getElementById('taskStartDate').value = task.startDate;
+                document.getElementById('taskStartDate').value = normalizeDateStr(task.startDate);
                 document.getElementById('taskStatus').value = task.status;
-                document.getElementById('taskCompletedDate').value = task.completedDate || '';
+                document.getElementById('taskCompletedDate').value = normalizeDateStr(task.completedDate);
                 document.getElementById('taskNote').value = task.note || '';
             } else {
                 title.textContent = 'เพิ่มรายการงานใหม่';
@@ -1067,7 +1171,7 @@
             }
         }
 
-        function handleSaveTask(event) {
+        async function handleSaveTask(event) {
             event.preventDefault();
 
             const id = document.getElementById('taskId').value;
@@ -1086,44 +1190,55 @@
                 completedDate = '';
             }
 
+            closeTaskModal();
+
             if (id) {
+                const updatedTask = {
+                    id, category, project, detail, assignee, startDate, status, completedDate, note
+                };
                 const idx = tasks.findIndex(t => t.id === id);
-                if (idx !== -1) {
-                    tasks[idx] = {
-                        ...tasks[idx],
-                        category,
-                        project,
-                        detail,
-                        assignee,
-                        startDate,
-                        status,
-                        completedDate,
-                        note
-                    };
-                }
-                showToast('แก้ไขข้อมูลงานเรียบร้อยแล้ว');
+                if (idx !== -1) tasks[idx] = updatedTask;
+
+                const ok = await sendActionToCloud({ action: 'update', task: updatedTask });
+                if (ok) showToast('แก้ไขข้อมูลงานเรียบร้อยแล้ว');
             } else {
                 const newTask = {
                     id: 'task-' + Date.now(),
-                    category,
-                    project,
-                    detail,
-                    assignee,
-                    startDate,
-                    status,
-                    completedDate,
-                    note
+                    category, project, detail, assignee, startDate, status, completedDate, note
                 };
                 tasks.unshift(newTask);
-                showToast('เพิ่มงานใหม่ลงระบบเรียบร้อยแล้ว');
-            }
 
-            saveTasks();
-            closeTaskModal();
-            renderApp();
+                const ok = await sendActionToCloud({ action: 'create', task: newTask });
+                if (ok) showToast('เพิ่มงานใหม่ลงระบบเรียบร้อยแล้ว');
+            }
         }
 
-        // Custom Confirm Dialog Logic
+        function openConfigModal() {
+            document.getElementById('scriptUrlInput').value = getScriptUrl();
+            document.getElementById('configModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeConfigModal() {
+            document.getElementById('configModal').classList.add('hidden');
+        }
+
+        function saveScriptUrlConfig() {
+            const val = document.getElementById('scriptUrlInput').value.trim();
+            if (val && !val.startsWith('http')) {
+                showToast('กรุณากรอก URL ที่ขึ้นต้นด้วย https://', 'error');
+                return;
+            }
+            if (val) {
+                localStorage.setItem(URL_STORAGE_KEY, val);
+            } else {
+                localStorage.removeItem(URL_STORAGE_KEY);
+            }
+            closeConfigModal();
+            fetchTasksFromCloud(true);
+        }
+
+        // Confirm Dialog
         let pendingConfirmCallback = null;
 
         function openConfirmModal(title, message, onConfirm) {
@@ -1152,30 +1267,16 @@
             openConfirmModal(
                 'ลบรายการงาน',
                 `คุณต้องการลบงาน "${task.project} - ${task.detail}" ใช่หรือไม่?`,
-                () => {
+                async () => {
                     tasks = tasks.filter(t => t.id !== id);
-                    saveTasks();
-                    renderApp();
-                    showToast('ลบรายการงานเรียบร้อยแล้ว');
-                }
-            );
-        }
-
-        function confirmResetData() {
-            openConfirmModal(
-                'รีเซ็ตเป็นข้อมูลตัวอย่าง',
-                'ข้อมูลที่คุณเพิ่มหรือแก้ไขไว้จะถูกแทนที่ด้วยข้อมูลตัวอย่างเริ่มต้น ยืนยันหรือไม่?',
-                () => {
-                    tasks = JSON.parse(JSON.stringify(INITIAL_TASKS));
-                    saveTasks();
-                    renderApp();
-                    showToast('รีเซ็ตข้อมูลตัวอย่างเรียบร้อยแล้ว');
+                    const ok = await sendActionToCloud({ action: 'delete', id: id });
+                    if (ok) showToast('ลบรายการงานเรียบร้อยแล้ว');
                 }
             );
         }
 
         // ==========================================
-        // 7. EXPORT CSV (EXCEL) & EXPORT/IMPORT JSON
+        // 7. EXPORT CSV
         // ==========================================
         function exportCSV() {
             const headers = [
@@ -1198,15 +1299,14 @@
                     t.project,
                     t.detail,
                     t.assignee,
-                    t.startDate,
-                    t.completedDate || '-',
+                    normalizeDateStr(t.startDate),
+                    normalizeDateStr(t.completedDate) || '-',
                     days,
                     t.status,
                     t.note || ''
                 ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
             });
 
-            // Add UTF-8 BOM (\uFEFF) so Thai characters display properly in Microsoft Excel
             const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
@@ -1222,63 +1322,9 @@
             showToast('ส่งออกไฟล์ Excel (CSV) เรียบร้อยแล้ว');
         }
 
-        function exportJSON() {
-            const dataStr = JSON.stringify(tasks, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', `Work_Tracker_Backup_${getTodayStr()}.json`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-
-            showToast('ดาวน์โหลดไฟล์สำรองข้อมูล (JSON) เรียบร้อยแล้ว');
-        }
-
-        function importJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (Array.isArray(imported)) {
-                        tasks = imported;
-                        saveTasks();
-                        renderApp();
-                        showToast(`กู้คืนข้อมูลสำเร็จ (${imported.length} รายการ)`);
-                    } else {
-                        showToast('รูปแบบไฟล์ JSON ไม่ถูกต้อง', 'error');
-                    }
-                } catch (err) {
-                    showToast('เกิดข้อผิดพลาดในการอ่านไฟล์ JSON', 'error');
-                }
-                event.target.value = '';
-            };
-            reader.readAsText(file);
-        }
-
         // ==========================================
-        // 8. UI UTILITIES (DROPDOWN & TOAST)
+        // 8. TOAST & INIT
         // ==========================================
-        function toggleBackupMenu() {
-            const menu = document.getElementById('backupMenu');
-            menu.classList.toggle('hidden');
-        }
-
-        // Close backup dropdown when clicking outside
-        window.addEventListener('click', (e) => {
-            const btn = document.getElementById('backupMenuBtn');
-            const menu = document.getElementById('backupMenu');
-            if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
-                menu.classList.add('hidden');
-            }
-        });
-
         let toastTimeout;
         function showToast(message, type = 'success') {
             const toast = document.getElementById('toast');
@@ -1305,10 +1351,8 @@
             }, 3000);
         }
 
-        // Initialize App on Load
         window.addEventListener('DOMContentLoaded', () => {
-            loadTasks();
-            renderApp();
+            fetchTasksFromCloud(false);
         });
     </script>
 </body>
