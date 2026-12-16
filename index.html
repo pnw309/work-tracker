@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบติดตามงาน & แดชบอร์ดสรุปสถานะ (Survey / นิติฯ / คีย์ข้อมูล)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-600 text-white p-2.5 rounded-xl shadow-md shadow-blue-200">
+                        <i data-lucide="clipboard-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900 tracking-tight">Work & Survey Tracker</h1>
+                        <p class="text-xs text-slate-500">ระบบติดตามงานเซอร์เวย์ นิติบุคคล และคีย์ข้อมูลรวมศูนย์</p>
+                    </div>
+                </div>
+
+                <!-- Action Toolbar -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openTaskModal()" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm transition-all active:scale-95">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>เพิ่มงานใหม่</span>
+                    </button>
+
+                    <div class="h-6 w-px bg-slate-200 mx-1 hidden sm:block"></div>
+
+                    <button onclick="exportCSV()" title="ดาวน์โหลดไฟล์เปิดใน Excel" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-medium text-xs sm:text-sm px-3 py-2.5 rounded-xl transition-colors">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Export Excel (CSV)</span>
+                    </button>
+
+                    <!-- Backup / Restore Dropdown -->
+                    <div class="relative inline-block text-left">
+                        <button onclick="toggleBackupMenu()" id="backupMenuBtn" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs sm:text-sm px-3 py-2.5 rounded-xl transition-colors">
+                            <i data-lucide="database" class="w-4 h-4"></i>
+                            <span class="hidden md:inline">จัดการข้อมูล</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <div id="backupMenu" class="hidden origin-top-right absolute right-0 mt-2 w-56 rounded-2xl shadow-lg bg-white ring-1 ring-black ring-opacity-5 divide-y divide-slate-100 z-40">
+                            <div class="py-1.5">
+                                <button onclick="exportJSON(); toggleBackupMenu();" class="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                                    <i data-lucide="download" class="w-4 h-4 text-blue-600"></i> สำรองข้อมูล (JSON)
+                                </button>
+                                <label class="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                                    <i data-lucide="upload" class="w-4 h-4 text-indigo-600"></i> กู้คืนข้อมูล (JSON)
+                                    <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importJSON(event)">
+                                </label>
+                            </div>
+                            <div class="py-1.5">
+                                <button onclick="confirmResetData(); toggleBackupMenu();" class="w-full text-left px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> รีเซ็ตเป็นข้อมูลตัวอย่าง
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Date Context Banner -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-sm gap-2">
+            <div class="flex items-center gap-2 text-sm text-slate-600">
+                <i data-lucide="calendar" class="w-4 h-4 text-blue-600"></i>
+                <span>ข้อมูลอ้างอิง ณ วันที่: <strong id="currentDateDisplay" class="text-slate-900"></strong></span>
+            </div>
+            <div class="flex items-center gap-3 text-xs text-slate-500">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> ค้าง > 30 วัน</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> ค้าง 15-30 วัน</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span> ค้าง ≤ 14 วัน</span>
+            </div>
+        </div>
+
+        <!-- 1. Summary KPI Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Tasks -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">งานทั้งหมด</p>
+                        <h2 id="kpiTotal" class="text-3xl font-bold text-slate-900 mt-1">0</h2>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                        <i data-lucide="layers" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <p id="kpiCategoryBreakdown" class="text-xs text-slate-500 mt-3 truncate">รวมทุกหมวดหมู่งาน</p>
+            </div>
+
+            <!-- Completed Tasks -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-emerald-600 uppercase tracking-wider">เสร็จสิ้นแล้ว</p>
+                        <h2 id="kpiCompleted" class="text-3xl font-bold text-emerald-600 mt-1">0</h2>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-1.5 mt-3.5 overflow-hidden">
+                    <div id="kpiProgressBar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Pending Tasks -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-amber-600 uppercase tracking-wider">งานค้าง / กำลังดำเนินการ</p>
+                        <h2 id="kpiPending" class="text-3xl font-bold text-amber-600 mt-1">0</h2>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="clock" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <p id="kpiPendingSub" class="text-xs text-slate-500 mt-3">ต้องติดตามและอัปเดตสถานะ</p>
+            </div>
+
+            <!-- Max Pending Days -->
+            <div class="bg-white p-5 rounded-2xl border border-rose-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-rose-600 uppercase tracking-wider">ค้างนานที่สุด</p>
+                        <div class="flex items-baseline gap-1.5 mt-1">
+                            <h2 id="kpiMaxDays" class="text-3xl font-bold text-rose-600">0</h2>
+                            <span class="text-sm font-medium text-rose-500">วัน</span>
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <p id="kpiMaxProject" class="text-xs font-medium text-slate-700 mt-3 truncate" title="">-</p>
+            </div>
+        </section>
+
+        <!-- Pending Highlights / Bottleneck Insights -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-amber-50/70 via-white to-white">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-amber-100 text-amber-700 rounded-xl">
+                        <i data-lucide="flame" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">สรุปรายการที่ค้างและติดประเด็นสำคัญ (เรียงตามจำนวนวันค้าง)</h3>
+                        <p class="text-xs text-slate-500">ช่วยให้เห็นทันทีว่าโครงการไหนค้างนานสุด ติดเรื่องอะไร และต้องตามใคร</p>
+                    </div>
+                </div>
+                <span id="pendingBadgeCount" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 self-start sm:self-auto">
+                    0 รายการที่ค้าง
+                </span>
+            </div>
+
+            <div id="pendingInsightsContainer" class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- 3. Tabs, Filters & Search Bar -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <!-- Category Tabs -->
+            <div class="border-b border-slate-200 px-4 pt-3 flex items-center gap-1 overflow-x-auto no-scrollbar" id="categoryTabs">
+                <button data-cat="ALL" onclick="setCategoryFilter('ALL')" class="tab-btn active px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap transition-colors flex items-center gap-2">
+                    <span>ทั้งหมด</span>
+                    <span id="count-ALL" class="px-2 py-0.5 text-xs rounded-full bg-blue-100 text-blue-700">0</span>
+                </button>
+                <button data-cat="SURVEY" onclick="setCategoryFilter('SURVEY')" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition-colors flex items-center gap-2">
+                    <span>ติดตามเซอร์เวย์/ประกัน</span>
+                    <span id="count-SURVEY" class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600">0</span>
+                </button>
+                <button data-cat="JURISTIC" onclick="setCategoryFilter('JURISTIC')" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition-colors flex items-center gap-2">
+                    <span>งานนิติฯ/เพิ่มเติม</span>
+                    <span id="count-JURISTIC" class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600">0</span>
+                </button>
+                <button data-cat="DATA_ENTRY" onclick="setCategoryFilter('DATA_ENTRY')" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition-colors flex items-center gap-2">
+                    <span>คีย์ข้อมูล/เอกสาร</span>
+                    <span id="count-DATA_ENTRY" class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600">0</span>
+                </button>
+            </div>
+
+            <!-- Search and Status Filter Controls -->
+            <div class="p-4 bg-slate-50/60 border-b border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <!-- Status Segmented Control -->
+                <div class="inline-flex p-1 bg-slate-200/70 rounded-xl self-start">
+                    <button onclick="setStatusFilter('ALL')" id="statusFilter-ALL" class="status-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">
+                        ทั้งหมด
+                    </button>
+                    <button onclick="setStatusFilter('PENDING')" id="statusFilter-PENDING" class="status-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">
+                        เฉพาะงานค้าง
+                    </button>
+                    <button onclick="setStatusFilter('COMPLETED')" id="statusFilter-COMPLETED" class="status-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">
+                        เสร็จสิ้นแล้ว
+                    </button>
+                </div>
+
+                <!-- Search Input & Sort -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 md:max-w-lg">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" oninput="renderApp()" placeholder="ค้นหาโครงการ, ห้อง, ผู้ติดต่อ, ประเด็นติดค้าง..." class="w-full pl-10 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <select id="sortSelect" onchange="renderApp()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        <option value="PENDING_DESC">เรียง: ค้างนานสุด → น้อยสุด</option>
+                        <option value="DATE_DESC">เรียง: วันที่ล่าสุด → เก่าสุด</option>
+                        <option value="DATE_ASC">เรียง: วันที่เก่าสุด → ล่าสุด</option>
+                        <option value="STATUS">เรียง: งานค้างขึ้นก่อน</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 4. Interactive Task Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            <th class="py-3.5 px-4">หมวดหมู่</th>
+                            <th class="py-3.5 px-4">โครงการ</th>
+                            <th class="py-3.5 px-4">รายละเอียดงาน / ห้อง</th>
+                            <th class="py-3.5 px-4">ติดตามไปยัง</th>
+                            <th class="py-3.5 px-4 whitespace-nowrap">วันที่เริ่ม / ติดตาม</th>
+                            <th class="py-3.5 px-4 text-center whitespace-nowrap">ระยะเวลาค้าง</th>
+                            <th class="py-3.5 px-4">สถานะ (เปลี่ยนได้ทันที)</th>
+                            <th class="py-3.5 px-4">ประเด็นที่ติดค้าง / หมายเหตุ</th>
+                            <th class="py-3.5 px-4 text-right">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="taskTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Rows rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden py-12 px-4 text-center">
+                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="inbox" class="w-8 h-8"></i>
+                </div>
+                <h4 class="text-base font-semibold text-slate-800">ไม่พบรายการงานที่ค้นหา</h4>
+                <p class="text-sm text-slate-500 mt-1">ลองเปลี่ยนตัวกรองสถานะ คำค้นหา หรือกดปุ่ม "เพิ่มงานใหม่" ด้านบน</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- 2. Add / Edit Task Modal -->
+    <div id="taskModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end sm:items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Backdrop -->
+            <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" onclick="closeTaskModal()"></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal Panel -->
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl w-full border border-slate-200">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 bg-blue-100 text-blue-600 rounded-xl">
+                            <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+                        </div>
+                        <h3 id="modalTitle" class="text-lg font-bold text-slate-900">เพิ่มรายการงานใหม่</h3>
+                    </div>
+                    <button onclick="closeTaskModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200/60 transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <form id="taskForm" onsubmit="handleSaveTask(event)" class="p-6 space-y-4">
+                    <input type="hidden" id="taskId">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Category -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">หมวดหมู่งาน <span class="text-rose-500">*</span></label>
+                            <select id="taskCategory" required class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <option value="SURVEY">1. ติดตามเซอร์เวย์ / ประกัน (SV.IS)</option>
+                                <option value="JURISTIC">2. งานนิติบุคคล / ประสานงานทั่วไป (งานเพิ่มเติม)</option>
+                                <option value="DATA_ENTRY">3. งานคีย์ข้อมูล / เอกสารครบ</option>
+                            </select>
+                        </div>
+
+                        <!-- Project Name -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อโครงการ / รหัสโครงการ <span class="text-rose-500">*</span></label>
+                            <input type="text" id="taskProject" required list="projectSuggestions" placeholder="เช่น ลุมพินี วิลล์ แจ้งวัฒนะ-ปากเกร็ด, UD2-BS" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                            <datalist id="projectSuggestions">
+                                <option value="ลุมพินี วิลล์ แจ้งวัฒนะ-ปากเกร็ด">
+                                <option value="คอนโดยู วิภา ลาดพร้าว">
+                                <option value="ลุมพินี วิลล์ จรัญ-ไฟฉาย">
+                                <option value="UD2-BS">
+                                <option value="LV-CC">
+                                <option value="LV-SK109">
+                                <option value="LV-CP">
+                            </datalist>
+                        </div>
+                    </div>
+
+                    <!-- Task Details -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">รายละเอียดงาน / เลขห้อง / จำนวนห้อง <span class="text-rose-500">*</span></label>
+                        <input type="text" id="taskDetail" required placeholder="เช่น ห้องCon และ POA27-30, ห้องโต้แย้ง 9 ห้อง, เอกสารครบ (6 ห้อง)" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Assignee / Contact -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">ผู้รับผิดชอบ / ติดตามไปยัง</label>
+                            <input type="text" id="taskAssignee" list="assigneeSuggestions" placeholder="เช่น คุณฐนัญศักดิ์, คุณขวัญมนัส, นิติบุคคล" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                            <datalist id="assigneeSuggestions">
+                                <option value="คุณฐนัญศักดิ์">
+                                <option value="คุณขวัญมนัส">
+                                <option value="นิติบุคคล">
+                                <option value="-">
+                            </datalist>
+                        </div>
+
+                        <!-- Start / Follow-up Date -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">วันที่เริ่มงาน / เมลติดตาม / เอกสารครบ <span class="text-rose-500">*</span></label>
+                            <input type="date" id="taskStartDate" required class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Status -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">สถานะปัจจุบัน <span class="text-rose-500">*</span></label>
+                            <select id="taskStatus" onchange="handleModalStatusChange()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <option value="ยังไม่ได้รับ">ยังไม่ได้รับ</option>
+                                <option value="รอตรวจสอบ">รอตรวจสอบ</option>
+                                <option value="รอข้อมูล/รอเซ็น">รอข้อมูล/รอเซ็น</option>
+                                <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+                                <option value="รอคีย์ข้อมูล">รอคีย์ข้อมูล</option>
+                                <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+                            </select>
+                        </div>
+
+                        <!-- Completed Date -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">วันที่เสร็จสิ้น (ถ้าเสร็จแล้ว)</label>
+                            <input type="date" id="taskCompletedDate" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <!-- Issue / Note / Link -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">ประเด็นที่ติดค้าง / หมายเหตุ / ลิงก์เอกสาร</label>
+                        <textarea id="taskNote" rows="2" placeholder="ระบุเหตุผลที่ยังค้าง ติดประเด็นอะไร หรือวางลิงก์ Google Drive / OneDrive ได้ที่นี่..." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                        <button type="button" onclick="closeTaskModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+                            ยกเลิก
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all flex items-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>บันทึกข้อมูล</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Dialog Modal (No native alert/confirm) -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 text-center">
+            <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" onclick="closeConfirmModal()"></div>
+            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:max-w-md w-full p-6 z-10 border border-slate-200">
+                <div class="flex items-start gap-3.5">
+                    <div class="p-2.5 rounded-full bg-rose-100 text-rose-600 shrink-0">
+                        <i data-lucide="alert-circle" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 id="confirmTitle" class="text-base font-bold text-slate-900">ยืนยันการทำรายการ</h3>
+                        <p id="confirmMessage" class="text-sm text-slate-600 mt-1">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end gap-2.5">
+                    <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">ยกเลิก</button>
+                    <button id="confirmActionBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors">ยืนยัน</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+            <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toastMessage">บันทึกข้อมูลเรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. STATE & INITIAL SAMPLE DATA (FROM EXCEL)
+        // ==========================================
+        const STORAGE_KEY = 'work_survey_juristic_tracker_v1';
+
+        const CATEGORY_META = {
+            'SURVEY': {
+                label: 'ติดตามเซอร์เวย์/ประกัน',
+                short: 'SV.IS / ประกัน',
+                badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200'
+            },
+            'JURISTIC': {
+                label: 'งานนิติฯ/เพิ่มเติม',
+                short: 'งานนิติฯ/เพิ่มเติม',
+                badgeClass: 'bg-purple-50 text-purple-700 border-purple-200'
+            },
+            'DATA_ENTRY': {
+                label: 'คีย์ข้อมูล/เอกสาร',
+                short: 'คีย์ข้อมูล/เอกสาร',
+                badgeClass: 'bg-teal-50 text-teal-700 border-teal-200'
+            }
+        };
+
+        const STATUS_OPTIONS = [
+            'ยังไม่ได้รับ',
+            'รอตรวจสอบ',
+            'รอข้อมูล/รอเซ็น',
+            'กำลังดำเนินการ',
+            'รอคีย์ข้อมูล',
+            'เสร็จสิ้น'
+        ];
+
+        const INITIAL_TASKS = [
+            {
+                id: 'task-1',
+                category: 'SURVEY',
+                project: 'ลุมพินี วิลล์ แจ้งวัฒนะ-ปากเกร็ด',
+                detail: 'ห้องCon และ POA27-30',
+                assignee: 'คุณฐนัญศักดิ์',
+                startDate: '2026-09-21',
+                status: 'ยังไม่ได้รับ',
+                completedDate: '',
+                note: 'ติดตามรายงานเซอร์เวย์และเอกสารประเมินห้อง Con และ POA27-30'
+            },
+            {
+                id: 'task-2',
+                category: 'SURVEY',
+                project: 'คอนโดยู วิภา ลาดพร้าว',
+                detail: 'ห้องรอผลพิจารณา',
+                assignee: 'คุณขวัญมนัส',
+                startDate: '2026-11-19',
+                status: 'ยังไม่ได้รับ',
+                completedDate: '',
+                note: 'ติดตามผลพิจารณาจากทางเซอร์เวย์/ประกัน'
+            },
+            {
+                id: 'task-3',
+                category: 'SURVEY',
+                project: 'ลุมพินี วิลล์ จรัญ-ไฟฉาย',
+                detail: 'C-0905',
+                assignee: 'คุณขวัญมนัส',
+                startDate: '2026-11-26',
+                status: 'ยังไม่ได้รับ',
+                completedDate: '',
+                note: 'รอเอกสารอัปเดตห้อง C-0905'
+            },
+            {
+                id: 'task-4',
+                category: 'JURISTIC',
+                project: 'UD2-BS',
+                detail: 'ห้องโต้แย้ง UD2-BS (9ห้อง)',
+                assignee: '-',
+                startDate: '2026-11-09',
+                status: 'รอตรวจสอบ',
+                completedDate: '',
+                note: 'ตรวจสอบรายละเอียดข้อโต้แย้งทั้ง 9 ห้องร่วมกับฝ่ายที่เกี่ยวข้อง'
+            },
+            {
+                id: 'task-5',
+                category: 'JURISTIC',
+                project: 'LV-CC',
+                detail: 'คุยกับนิติฯ 3ห้องชุดที่ลดจะรับยอดไหน เซ็นมาเลย',
+                assignee: 'นิติบุคคล',
+                startDate: '2026-11-27',
+                status: 'รอข้อมูล/รอเซ็น',
+                completedDate: '',
+                note: 'รอเซ็นเอกสารยืนยันยอด'
+            },
+            {
+                id: 'task-6',
+                category: 'DATA_ENTRY',
+                project: 'LV-SK109',
+                detail: 'เอกสารครบ (6 ห้อง)',
+                assignee: '-',
+                startDate: '2026-11-27',
+                status: 'เสร็จสิ้น',
+                completedDate: '2026-11-27',
+                note: 'กรอกแล้ว (เอกสารครบ 27.11.69)'
+            },
+            {
+                id: 'task-7',
+                category: 'DATA_ENTRY',
+                project: 'LV-CP',
+                detail: 'เอกสารครบ (39 ห้อง)',
+                assignee: '-',
+                startDate: '2026-08-10',
+                status: 'เสร็จสิ้น',
+                completedDate: '2026-08-10',
+                note: 'กรอกแล้ว (เอกสารครบ 06.08.69)'
+            }
+        ];
+
+        let tasks = [];
+        let currentCategoryFilter = 'ALL';
+        let currentStatusFilter = 'ALL';
+
+        // ==========================================
+        // 2. DATE & CALCULATION HELPERS
+        // ==========================================
+        function getTodayStr() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatThaiDate(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const yearBE = parseInt(parts[0], 10) + 543;
+            const monthsShort = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            const monthName = monthsShort[parseInt(parts[1], 10) - 1] || parts[1];
+            const day = parseInt(parts[2], 10);
+            return `${day} ${monthName} ${String(yearBE).slice(-2)}`;
+        }
+
+        function calculateDaysElapsed(task) {
+            if (!task.startDate) return 0;
+            const start = new Date(task.startDate + 'T00:00:00');
+            let end;
+            if (task.status === 'เสร็จสิ้น' && task.completedDate) {
+                end = new Date(task.completedDate + 'T00:00:00');
+            } else {
+                end = new Date(getTodayStr() + 'T00:00:00');
+            }
+            const diffTime = end - start;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            return Math.max(0, diffDays);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Convert URLs inside notes into clickable links
+        function formatNoteWithLinks(text) {
+            if (!text) return '<span class="text-slate-400 italic">-</span>';
+            const escaped = escapeHTML(text);
+            const urlRegex = /(https?:\/\/[^\s]+)/g;
+            return escaped.replace(urlRegex, '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800 inline-flex items-center gap-0.5">เปิดลิงก์ <i data-lucide="external-link" class="w-3 h-3 inline"></i></a>');
+        }
+
+        // ==========================================
+        // 3. STORAGE MANAGEMENT
+        // ==========================================
+        function loadTasks() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    tasks = JSON.parse(raw);
+                } else {
+                    tasks = JSON.parse(JSON.stringify(INITIAL_TASKS));
+                    saveTasks();
+                }
+            } catch (e) {
+                console.error('Error loading tasks:', e);
+                tasks = JSON.parse(JSON.stringify(INITIAL_TASKS));
+            }
+        }
+
+        function saveTasks() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            } catch (e) {
+                console.error('Error saving tasks:', e);
+                showToast('ไม่สามารถบันทึกข้อมูลลงเบราว์เซอร์ได้', 'error');
+            }
+        }
+
+        // ==========================================
+        // 4. RENDERING DASHBOARD, HIGHLIGHTS & TABLE
+        // ==========================================
+        function renderApp() {
+            // Update Header Date
+            const now = new Date();
+            const thaiFullDate = now.toLocaleDateString('th-TH', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            document.getElementById('currentDateDisplay').textContent = thaiFullDate;
+
+            renderKPIs();
+            renderPendingHighlights();
+            renderCategoryCounts();
+            renderTable();
+            lucide.createIcons();
+        }
+
+        function renderKPIs() {
+            const total = tasks.length;
+            const completedTasks = tasks.filter(t => t.status === 'เสร็จสิ้น');
+            const pendingTasks = tasks.filter(t => t.status !== 'เสร็จสิ้น');
+
+            document.getElementById('kpiTotal').textContent = total;
+            document.getElementById('kpiCompleted').textContent = completedTasks.length;
+            document.getElementById('kpiPending').textContent = pendingTasks.length;
+
+            // Progress Bar
+            const pct = total > 0 ? Math.round((completedTasks.length / total) * 100) : 0;
+            document.getElementById('kpiProgressBar').style.width = `${pct}%`;
+
+            // Category breakdown text
+            const surveyCount = tasks.filter(t => t.category === 'SURVEY').length;
+            const juristicCount = tasks.filter(t => t.category === 'JURISTIC').length;
+            const dataCount = tasks.filter(t => t.category === 'DATA_ENTRY').length;
+            document.getElementById('kpiCategoryBreakdown').textContent = `เซอร์เวย์ ${surveyCount} • นิติฯ ${juristicCount} • คีย์ข้อมูล ${dataCount}`;
+
+            // Pending subtext
+            document.getElementById('kpiPendingSub').textContent = pendingTasks.length > 0
+                ? `คิดเป็น ${100 - pct}% ของงานทั้งหมด`
+                : 'ยอดเยี่ยม! ไม่มีงานค้างในระบบ';
+
+            // Max Pending Days
+            if (pendingTasks.length > 0) {
+                let maxTask = pendingTasks[0];
+                let maxDays = calculateDaysElapsed(maxTask);
+
+                pendingTasks.forEach(t => {
+                    const d = calculateDaysElapsed(t);
+                    if (d > maxDays) {
+                        maxDays = d;
+                        maxTask = t;
+                    }
+                });
+
+                document.getElementById('kpiMaxDays').textContent = maxDays;
+                const projText = `${maxTask.project} (${maxTask.detail})`;
+                const el = document.getElementById('kpiMaxProject');
+                el.textContent = projText;
+                el.title = projText;
+            } else {
+                document.getElementById('kpiMaxDays').textContent = '0';
+                document.getElementById('kpiMaxProject').textContent = 'ไม่มีงานค้าง';
+            }
+        }
+
+        function renderPendingHighlights() {
+            const container = document.getElementById('pendingInsightsContainer');
+            const badgeCount = document.getElementById('pendingBadgeCount');
+
+            const pendingTasks = tasks
+                .filter(t => t.status !== 'เสร็จสิ้น')
+                .map(t => ({ ...t, daysElapsed: calculateDaysElapsed(t) }))
+                .sort((a, b) => b.daysElapsed - a.daysElapsed);
+
+            badgeCount.textContent = `${pendingTasks.length} รายการที่ค้าง`;
+
+            if (pendingTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-6 text-center bg-emerald-50/50 rounded-xl border border-emerald-100">
+                        <p class="text-sm font-semibold text-emerald-700">🎉 เคลียร์งานครบทุกรายการแล้ว ไม่มีงานค้าง!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = pendingTasks.map(task => {
+                const days = task.daysElapsed;
+                let borderClass = 'border-slate-200 bg-white';
+                let dayBadgeClass = 'bg-sky-100 text-sky-800 border-sky-200';
+                let urgencyLabel = 'ปกติ';
+
+                if (days > 30) {
+                    borderClass = 'border-rose-200 bg-rose-50/30';
+                    dayBadgeClass = 'bg-rose-100 text-rose-800 border-rose-200';
+                    urgencyLabel = 'ค้างนานมาก';
+                } else if (days >= 15) {
+                    borderClass = 'border-amber-200 bg-amber-50/30';
+                    dayBadgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
+                    urgencyLabel = 'เร่งติดตาม';
+                }
+
+                const catMeta = CATEGORY_META[task.category] || CATEGORY_META.SURVEY;
+
+                return `
+                    <div class="p-4 rounded-xl border ${borderClass} shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${catMeta.badgeClass}">
+                                    ${catMeta.short}
+                                </span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${dayBadgeClass} shrink-0">
+                                    <i data-lucide="clock" class="w-3 h-3"></i> ค้าง ${days} วัน
+                                </span>
+                            </div>
+
+                            <h4 class="font-bold text-slate-900 text-sm mt-2.5 line-clamp-1" title="${escapeHTML(task.project)}">
+                                ${escapeHTML(task.project)}
+                            </h4>
+                            <p class="text-xs font-medium text-slate-700 mt-0.5 line-clamp-1" title="${escapeHTML(task.detail)}">
+                                ${escapeHTML(task.detail)}
+                            </p>
+
+                            <!-- Issue / Note Box -->
+                            <div class="mt-2.5 p-2.5 rounded-lg bg-white/90 border border-slate-200/80 text-xs text-slate-600">
+                                <span class="font-semibold text-slate-700">ประเด็น/สถานะ:</span>
+                                <span class="text-amber-700 font-medium">[${escapeHTML(task.status)}]</span>
+                                ${task.note ? `— ${escapeHTML(task.note)}` : 'ยังไม่ได้ระบุหมายเหตุเพิ่มเติม'}
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-xs text-slate-500">
+                            <span class="flex items-center gap-1 truncate">
+                                <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i>
+                                ${escapeHTML(task.assignee || '-')}
+                            </span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span>เริ่ม ${formatThaiDate(task.startDate)}</span>
+                                <button onclick="openTaskModal('${task.id}')" class="text-blue-600 hover:text-blue-800 font-medium underline">อัปเดต</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCategoryCounts() {
+            document.getElementById('count-ALL').textContent = tasks.length;
+            document.getElementById('count-SURVEY').textContent = tasks.filter(t => t.category === 'SURVEY').length;
+            document.getElementById('count-JURISTIC').textContent = tasks.filter(t => t.category === 'JURISTIC').length;
+            document.getElementById('count-DATA_ENTRY').textContent = tasks.filter(t => t.category === 'DATA_ENTRY').length;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('taskTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            const sortBy = document.getElementById('sortSelect').value;
+
+            // Toggle clear search button
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (searchQuery) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            // Filter tasks
+            let filtered = tasks.filter(task => {
+                // Category filter
+                if (currentCategoryFilter !== 'ALL' && task.category !== currentCategoryFilter) {
+                    return false;
+                }
+                // Status filter
+                if (currentStatusFilter === 'PENDING' && task.status === 'เสร็จสิ้น') {
+                    return false;
+                }
+                if (currentStatusFilter === 'COMPLETED' && task.status !== 'เสร็จสิ้น') {
+                    return false;
+                }
+                // Search filter
+                if (searchQuery) {
+                    const haystack = `${task.project} ${task.detail} ${task.assignee} ${task.status} ${task.note}`.toLowerCase();
+                    if (!haystack.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+
+            // Sort tasks
+            filtered.sort((a, b) => {
+                const daysA = calculateDaysElapsed(a);
+                const daysB = calculateDaysElapsed(b);
+
+                if (sortBy === 'PENDING_DESC') {
+                    // Put pending first sorted by days desc, then completed
+                    if (a.status === 'เสร็จสิ้น' && b.status !== 'เสร็จสิ้น') return 1;
+                    if (a.status !== 'เสร็จสิ้น' && b.status === 'เสร็จสิ้น') return -1;
+                    return daysB - daysA;
+                } else if (sortBy === 'DATE_DESC') {
+                    return (b.startDate || '').localeCompare(a.startDate || '');
+                } else if (sortBy === 'DATE_ASC') {
+                    return (a.startDate || '').localeCompare(b.startDate || '');
+                } else if (sortBy === 'STATUS') {
+                    if (a.status === 'เสร็จสิ้น' && b.status !== 'เสร็จสิ้น') return 1;
+                    if (a.status !== 'เสร็จสิ้น' && b.status === 'เสร็จสิ้น') return -1;
+                    return a.status.localeCompare(b.status);
+                }
+                return 0;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map(task => {
+                const isCompleted = task.status === 'เสร็จสิ้น';
+                const days = calculateDaysElapsed(task);
+                const catMeta = CATEGORY_META[task.category] || CATEGORY_META.SURVEY;
+
+                // Duration Badge
+                let durationBadge = '';
+                if (isCompleted) {
+                    durationBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <i data-lucide="check" class="w-3 h-3"></i> ใช้เวลา ${days} วัน
+                    </span>`;
+                } else if (days > 30) {
+                    durationBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                        <i data-lucide="alert-circle" class="w-3 h-3"></i> ค้าง ${days} วัน
+                    </span>`;
+                } else if (days >= 15) {
+                    durationBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                        <i data-lucide="clock" class="w-3 h-3"></i> ค้าง ${days} วัน
+                    </span>`;
+                } else {
+                    durationBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                        ค้าง ${days} วัน
+                    </span>`;
+                }
+
+                // Status Select Styling
+                let statusSelectClass = 'bg-amber-50 text-amber-800 border-amber-300';
+                if (isCompleted) {
+                    statusSelectClass = 'bg-emerald-50 text-emerald-800 border-emerald-300';
+                } else if (task.status === 'ยังไม่ได้รับ') {
+                    statusSelectClass = 'bg-rose-50 text-rose-800 border-rose-300';
+                } else if (task.status === 'รอข้อมูล/รอเซ็น') {
+                    statusSelectClass = 'bg-orange-50 text-orange-800 border-orange-300';
+                }
+
+                const statusOptionsHtml = STATUS_OPTIONS.map(st =>
+                    `<option value="${st}" ${task.status === st ? 'selected' : ''}>${st}</option>`
+                ).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition-colors ${isCompleted ? 'bg-slate-50/40' : ''}">
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium border ${catMeta.badgeClass}">
+                                ${catMeta.short}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-900 min-w-[160px]">
+                            ${escapeHTML(task.project)}
+                        </td>
+                        <td class="py-3.5 px-4 text-slate-700 min-w-[180px]">
+                            ${escapeHTML(task.detail)}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-slate-600">
+                            ${task.assignee && task.assignee !== '-'
+                                ? `<span class="inline-flex items-center gap-1.5"><i data-lucide="user-check" class="w-3.5 h-3.5 text-slate-400"></i>${escapeHTML(task.assignee)}</span>`
+                                : '<span class="text-slate-400">-</span>'}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-slate-600 text-xs">
+                            <div>เริ่ม: <span class="font-medium text-slate-800">${formatThaiDate(task.startDate)}</span></div>
+                            ${isCompleted && task.completedDate ? `<div class="text-emerald-600 mt-0.5">เสร็จ: ${formatThaiDate(task.completedDate)}</div>` : ''}
+                        </td>
+                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                            ${durationBadge}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <select onchange="quickChangeStatus('${task.id}', this.value)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer ${statusSelectClass}">
+                                ${statusOptionsHtml}
+                            </select>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-slate-600 min-w-[200px] max-w-xs">
+                            ${formatNoteWithLinks(task.note)}
+                        </td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1">
+                                <button onclick="openTaskModal('${task.id}')" title="แก้ไขข้อมูล" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="confirmDeleteTask('${task.id}')" title="ลบรายการ" class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 5. FILTER & INTERACTION HANDLERS
+        // ==========================================
+        function setCategoryFilter(cat) {
+            currentCategoryFilter = cat;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-cat') === cat;
+                const badge = btn.querySelector('span:last-child');
+                if (isSelected) {
+                    btn.classList.add('border-blue-600', 'text-blue-600', 'font-semibold');
+                    btn.classList.remove('border-transparent', 'text-slate-600', 'font-medium');
+                    badge.classList.add('bg-blue-100', 'text-blue-700');
+                    badge.classList.remove('bg-slate-100', 'text-slate-600');
+                } else {
+                    btn.classList.remove('border-blue-600', 'text-blue-600', 'font-semibold');
+                    btn.classList.add('border-transparent', 'text-slate-600', 'font-medium');
+                    badge.classList.remove('bg-blue-100', 'text-blue-700');
+                    badge.classList.add('bg-slate-100', 'text-slate-600');
+                }
+            });
+            renderApp();
+        }
+
+        function setStatusFilter(status) {
+            currentStatusFilter = status;
+            document.querySelectorAll('.status-pill').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm', 'font-semibold');
+                btn.classList.add('text-slate-600', 'font-medium');
+            });
+            const activeBtn = document.getElementById(`statusFilter-${status}`);
+            activeBtn.classList.add('bg-white', 'text-slate-900', 'shadow-sm', 'font-semibold');
+            activeBtn.classList.remove('text-slate-600', 'font-medium');
+            renderApp();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            renderApp();
+        }
+
+        function quickChangeStatus(id, newStatus) {
+            const idx = tasks.findIndex(t => t.id === id);
+            if (idx === -1) return;
+
+            tasks[idx].status = newStatus;
+            if (newStatus === 'เสร็จสิ้น') {
+                if (!tasks[idx].completedDate) {
+                    tasks[idx].completedDate = getTodayStr();
+                }
+            } else {
+                tasks[idx].completedDate = '';
+            }
+
+            saveTasks();
+            renderApp();
+            showToast(`อัปเดตสถานะเป็น "${newStatus}" แล้ว`);
+        }
+
+        // ==========================================
+        // 6. MODAL ADD / EDIT / DELETE
+        // ==========================================
+        function openTaskModal(id = null) {
+            const modal = document.getElementById('taskModal');
+            const form = document.getElementById('taskForm');
+            const title = document.getElementById('modalTitle');
+
+            form.reset();
+
+            if (id) {
+                const task = tasks.find(t => t.id === id);
+                if (!task) return;
+                title.textContent = 'แก้ไขรายละเอียดงาน';
+                document.getElementById('taskId').value = task.id;
+                document.getElementById('taskCategory').value = task.category;
+                document.getElementById('taskProject').value = task.project;
+                document.getElementById('taskDetail').value = task.detail;
+                document.getElementById('taskAssignee').value = task.assignee === '-' ? '' : task.assignee;
+                document.getElementById('taskStartDate').value = task.startDate;
+                document.getElementById('taskStatus').value = task.status;
+                document.getElementById('taskCompletedDate').value = task.completedDate || '';
+                document.getElementById('taskNote').value = task.note || '';
+            } else {
+                title.textContent = 'เพิ่มรายการงานใหม่';
+                document.getElementById('taskId').value = '';
+                document.getElementById('taskStartDate').value = getTodayStr();
+                document.getElementById('taskStatus').value = 'ยังไม่ได้รับ';
+                document.getElementById('taskCompletedDate').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeTaskModal() {
+            document.getElementById('taskModal').classList.add('hidden');
+        }
+
+        function handleModalStatusChange() {
+            const status = document.getElementById('taskStatus').value;
+            const compDateInput = document.getElementById('taskCompletedDate');
+            if (status === 'เสร็จสิ้น' && !compDateInput.value) {
+                compDateInput.value = getTodayStr();
+            } else if (status !== 'เสร็จสิ้น') {
+                compDateInput.value = '';
+            }
+        }
+
+        function handleSaveTask(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('taskId').value;
+            const category = document.getElementById('taskCategory').value;
+            const project = document.getElementById('taskProject').value.trim();
+            const detail = document.getElementById('taskDetail').value.trim();
+            const assignee = document.getElementById('taskAssignee').value.trim() || '-';
+            const startDate = document.getElementById('taskStartDate').value;
+            const status = document.getElementById('taskStatus').value;
+            let completedDate = document.getElementById('taskCompletedDate').value;
+            const note = document.getElementById('taskNote').value.trim();
+
+            if (status === 'เสร็จสิ้น' && !completedDate) {
+                completedDate = getTodayStr();
+            } else if (status !== 'เสร็จสิ้น') {
+                completedDate = '';
+            }
+
+            if (id) {
+                const idx = tasks.findIndex(t => t.id === id);
+                if (idx !== -1) {
+                    tasks[idx] = {
+                        ...tasks[idx],
+                        category,
+                        project,
+                        detail,
+                        assignee,
+                        startDate,
+                        status,
+                        completedDate,
+                        note
+                    };
+                }
+                showToast('แก้ไขข้อมูลงานเรียบร้อยแล้ว');
+            } else {
+                const newTask = {
+                    id: 'task-' + Date.now(),
+                    category,
+                    project,
+                    detail,
+                    assignee,
+                    startDate,
+                    status,
+                    completedDate,
+                    note
+                };
+                tasks.unshift(newTask);
+                showToast('เพิ่มงานใหม่ลงระบบเรียบร้อยแล้ว');
+            }
+
+            saveTasks();
+            closeTaskModal();
+            renderApp();
+        }
+
+        // Custom Confirm Dialog Logic
+        let pendingConfirmCallback = null;
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            pendingConfirmCallback = onConfirm;
+            document.getElementById('confirmModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            pendingConfirmCallback = null;
+        }
+
+        document.getElementById('confirmActionBtn').addEventListener('click', () => {
+            if (typeof pendingConfirmCallback === 'function') {
+                pendingConfirmCallback();
+            }
+            closeConfirmModal();
+        });
+
+        function confirmDeleteTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            openConfirmModal(
+                'ลบรายการงาน',
+                `คุณต้องการลบงาน "${task.project} - ${task.detail}" ใช่หรือไม่?`,
+                () => {
+                    tasks = tasks.filter(t => t.id !== id);
+                    saveTasks();
+                    renderApp();
+                    showToast('ลบรายการงานเรียบร้อยแล้ว');
+                }
+            );
+        }
+
+        function confirmResetData() {
+            openConfirmModal(
+                'รีเซ็ตเป็นข้อมูลตัวอย่าง',
+                'ข้อมูลที่คุณเพิ่มหรือแก้ไขไว้จะถูกแทนที่ด้วยข้อมูลตัวอย่างเริ่มต้น ยืนยันหรือไม่?',
+                () => {
+                    tasks = JSON.parse(JSON.stringify(INITIAL_TASKS));
+                    saveTasks();
+                    renderApp();
+                    showToast('รีเซ็ตข้อมูลตัวอย่างเรียบร้อยแล้ว');
+                }
+            );
+        }
+
+        // ==========================================
+        // 7. EXPORT CSV (EXCEL) & EXPORT/IMPORT JSON
+        // ==========================================
+        function exportCSV() {
+            const headers = [
+                'หมวดหมู่งาน',
+                'โครงการ',
+                'รายละเอียดงาน/ห้อง',
+                'ผู้รับผิดชอบ/ติดตามไปยัง',
+                'วันที่เริ่ม/ติดตาม',
+                'วันที่เสร็จสิ้น',
+                'จำนวนวันค้าง/ใช้เวลา(วัน)',
+                'สถานะ',
+                'ประเด็นที่ติดค้าง/หมายเหตุ'
+            ];
+
+            const rows = tasks.map(t => {
+                const catName = (CATEGORY_META[t.category] && CATEGORY_META[t.category].label) || t.category;
+                const days = calculateDaysElapsed(t);
+                return [
+                    catName,
+                    t.project,
+                    t.detail,
+                    t.assignee,
+                    t.startDate,
+                    t.completedDate || '-',
+                    days,
+                    t.status,
+                    t.note || ''
+                ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+            });
+
+            // Add UTF-8 BOM (\uFEFF) so Thai characters display properly in Microsoft Excel
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `Work_Tracker_${getTodayStr()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('ส่งออกไฟล์ Excel (CSV) เรียบร้อยแล้ว');
+        }
+
+        function exportJSON() {
+            const dataStr = JSON.stringify(tasks, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `Work_Tracker_Backup_${getTodayStr()}.json`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('ดาวน์โหลดไฟล์สำรองข้อมูล (JSON) เรียบร้อยแล้ว');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        tasks = imported;
+                        saveTasks();
+                        renderApp();
+                        showToast(`กู้คืนข้อมูลสำเร็จ (${imported.length} รายการ)`);
+                    } else {
+                        showToast('รูปแบบไฟล์ JSON ไม่ถูกต้อง', 'error');
+                    }
+                } catch (err) {
+                    showToast('เกิดข้อผิดพลาดในการอ่านไฟล์ JSON', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // ==========================================
+        // 8. UI UTILITIES (DROPDOWN & TOAST)
+        // ==========================================
+        function toggleBackupMenu() {
+            const menu = document.getElementById('backupMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Close backup dropdown when clicking outside
+        window.addEventListener('click', (e) => {
+            const btn = document.getElementById('backupMenuBtn');
+            const menu = document.getElementById('backupMenu');
+            if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        let toastTimeout;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.textContent = message;
+            if (type === 'error') {
+                toastIcon.setAttribute('data-lucide', 'alert-circle');
+                toastIcon.classList.remove('text-emerald-400');
+                toastIcon.classList.add('text-rose-400');
+            } else {
+                toastIcon.setAttribute('data-lucide', 'check-circle');
+                toastIcon.classList.remove('text-rose-400');
+                toastIcon.classList.add('text-emerald-400');
+            }
+
+            lucide.createIcons();
+            toast.classList.remove('translate-y-20', 'opacity-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTasks();
+            renderApp();
+        });
+    </script>
+</body>
+</html>
