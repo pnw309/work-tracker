@@ -258,6 +258,7 @@
                         <option value="DATE_DESC">เรียง: วันที่ล่าสุด → เก่าสุด</option>
                         <option value="DATE_ASC">เรียง: วันที่เก่าสุด → ล่าสุด</option>
                         <option value="STATUS">เรียง: งานค้างขึ้นก่อน</option>
+                        <option value="LEVEL">เรียง: Level ตึก (คอนโดยู → สวีท)</option>
                     </select>
                 </div>
             </div>
@@ -329,54 +330,38 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อโครงการ / รหัสโครงการ <span class="text-rose-500">*</span></label>
-                            <input type="text" id="taskProject" required list="projectSuggestions" placeholder="เช่น ลุมพินี วิลล์ แจ้งวัฒนะ-ปากเกร็ด, UD2-BS" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                            <datalist id="projectSuggestions">
-                                <option value="คอนโด ยู แคมปัส รังสิต - เมืองเอก">
-                                <option value="คอนโด ยู รัชโยธิน">
-                                <option value="คอนโด ยู วิภา ลาดพร้าว">
-                                <option value="ยู ดีไลท์ 2 แอท บางซื่อ สเตชั่น">
-                                <option value="ยู ดีไลท์ 3 ประชาชื่น - บางซื่อ">
-                                <option value="ยู ดีไลท์ แอท หัวหมาก สเตชั่น">
-                                <option value="ยู ดีไลท์ รัตนาธิเบศร์">
-                                <option value="ยู ดีไลท์ เรสซิเดนซ์ ริเวอร์ฟร้อนท์ พระราม 3">
-                                <option value="ยู ดีไลท์ แอท จตุจักร สเตชั่น เอ, บี">
-                                <option value="ลุมพินี วิลล์ แจ้งวัฒนะ - ปากเกร็ด">
-                                <option value="ลุมพินี วิลล์ แจ้งวัฒนะ - ปากเกร็ด สเตชั่น">
-                                <option value="ลุมพินี วิลล์ แจ้งวัฒนะ 10">
-                                <option value="ลุมพินี วิลล์ นครอินทร์ - ริเวอร์วิว">
-                                <option value="ลุมพินี วิลล์ บางแค">
-                                <option value="ลุมพินี วิลล์ พระนั่งเกล้า - ริเวอร์วิว">
-                                <option value="ลุมพินี วิลล์ พัฒนาการ - ศรีนครินทร์">
-                                <option value="ลุมพินี วิลล์ รามคำแหง 26">
-                                <option value="ลุมพินี วิลล์ รามคำแหง 60/2 เอ, บี, ซี">
-                                <option value="ลุมพินี วิลล์ รามอินทรา - หลักสี่">
-                                <option value="ลุมพินี วิลล์ ราษฎร์บูรณะ - ริเวอร์วิว 2">
-                                <option value="ลุมพินี วิลล์ ลาซาล - แบริ่ง">
-                                <option value="ลุมพินี วิลล์ ศูนย์วัฒนธรรม">
-                                <option value="ลุมพินี วิลล์ สุขสวัสดิ์ - พระราม 2">
-                                <option value="ลุมพินี วิลล์ สุขุมวิท 101/1-ปุณณวิถี">
-                                <option value="ลุมพินี วิลล์ สุขุมวิท 109 - แบริ่ง">
-                                <option value="ลุมพินี วิลล์ อ่อนนุช - พัฒนาการ">
-                                <option value="ลุมพินี วิลล์ อ่อนนุช - ลาดกระบัง">
-                                <option value="ลุมพินี วิลล์ อ่อนนุช - ลาดกระบัง 2">
-                                <option value="ลุมพินี วิลล์ อ่อนนุช 46 ซี, ดี">
-                                <option value="ลุมพินี วิลล์ อ่อนนุช 46 อี">
-                                <option value="ลุมพินี วิลล์ อ่อนนุช 46 เอ, บี">
-                                <option value="ลุมพินี วิลล์ จรัญ-ไฟฉาย">
-                                <option value="ลุมพินี วิลล์ ราชพฤกษ์ - บางแวก">
-                                <option value="ลุมพินี วิลล์ สุขุมวิท 76-แบริ่ง สเตชั่น">
-                                <option value="ลุมพินี วิลล์ สุขุมวิท 76-แบริ่ง สเตชั่น (2)">
-                                <option value="ลุมพินี วิลล์ นาเกลือ-วงศ์อมาตย์ เอ">
-                                <option value="ลุมพินี วิลล์ นาเกลือ-วงศ์อมาตย์ บี">
-                                <option value="ลุมพินี วิลล์ นาเกลือ-วงศ์อมาตย์ ซี">
-                                <option value="ลุมพินี วิลล์ ลาดพร้าว - โชคชัย 4">
-                                <option value="ลุมพินี สวีท ดินแดง - ราชปรารภ">
-                                <option value="ลุมพินี สวีท สุขุมวิท 41">
-                                <option value="ลุมพินี สวีท พระราม 8">
-                                <option value="ลุมพินี สวีท รัชดา - พระราม 3">
-                                <option value="ลุมพินี สวีท เพชรบุรี - มักกะสัน">
-                            </datalist>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">ประเภทงานย่อย <span class="text-rose-500">*</span></label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="taskSubType" value="UNIT" class="peer sr-only" checked>
+                                    <span class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-600 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500/30 hover:bg-slate-50 transition-colors"><i data-lucide="door-open" class="w-4 h-4"></i>ห้องชุด</span>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="taskSubType" value="COMMON" class="peer sr-only">
+                                    <span class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-600 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500/30 hover:bg-slate-50 transition-colors"><i data-lucide="building-2" class="w-4 h-4"></i>ส่วนกลาง</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Level ตึก <span class="text-rose-500">*</span></label>
+                            <select id="taskLevel" required onchange="handleLevelChange()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <option value="">-- เลือก Level ตึก --</option>
+                                <option value="CONDO_U">คอนโดยู</option>
+                                <option value="U_DELIGHT">ยู ดีไลท์</option>
+                                <option value="VILLE">วิลล์</option>
+                                <option value="SUITE">สวีท</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อโครงการ <span class="text-rose-500">*</span></label>
+                            <select id="taskProject" required disabled onchange="handleProjectChange()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 disabled:bg-slate-100 disabled:text-slate-400">
+                                <option value="">เลือก Level ตึกก่อน</option>
+                            </select>
+                            <input type="text" id="taskProjectCustom" placeholder="พิมพ์ชื่อโครงการ / รหัสโครงการ" class="hidden mt-2 w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                         </div>
                     </div>
 
@@ -539,6 +524,77 @@
                 badgeClass: 'bg-teal-50 text-teal-700 border-teal-200'
             }
         };
+
+        const LEVEL_META = {
+            'CONDO_U':   { label: 'คอนโดยู',   order: 1, badgeClass: 'bg-blue-50 text-blue-700 border-blue-200' },
+            'U_DELIGHT': { label: 'ยู ดีไลท์', order: 2, badgeClass: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
+            'VILLE':     { label: 'วิลล์',     order: 3, badgeClass: 'bg-green-50 text-green-700 border-green-200' },
+            'SUITE':     { label: 'สวีท',      order: 4, badgeClass: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200' }
+        };
+
+        const SUBTYPE_META = {
+            'UNIT':   { label: 'ห้องชุด',   badgeClass: 'bg-slate-100 text-slate-700 border-slate-300' },
+            'COMMON': { label: 'ส่วนกลาง', badgeClass: 'bg-orange-50 text-orange-700 border-orange-200' }
+        };
+
+        // รายชื่อโครงการแยกตาม Level ตึก (ใช้กรองตัวเลือกในฟอร์ม)
+        const LEVEL_PROJECTS = {
+            "CONDO_U": [
+                        "คอนโด ยู แคมปัส รังสิต - เมืองเอก",
+                        "คอนโด ยู รัชโยธิน",
+                        "คอนโด ยู วิภา ลาดพร้าว"
+            ],
+            "U_DELIGHT": [
+                        "ยู ดีไลท์ 2 แอท บางซื่อ สเตชั่น",
+                        "ยู ดีไลท์ 3 ประชาชื่น - บางซื่อ",
+                        "ยู ดีไลท์ แอท หัวหมาก สเตชั่น",
+                        "ยู ดีไลท์ รัตนาธิเบศร์",
+                        "ยู ดีไลท์ เรสซิเดนซ์ ริเวอร์ฟร้อนท์ พระราม 3",
+                        "ยู ดีไลท์ แอท จตุจักร สเตชั่น เอ, บี"
+            ],
+            "VILLE": [
+                        "ลุมพินี วิลล์ แจ้งวัฒนะ - ปากเกร็ด",
+                        "ลุมพินี วิลล์ แจ้งวัฒนะ - ปากเกร็ด สเตชั่น",
+                        "ลุมพินี วิลล์ แจ้งวัฒนะ 10",
+                        "ลุมพินี วิลล์ นครอินทร์ - ริเวอร์วิว",
+                        "ลุมพินี วิลล์ บางแค",
+                        "ลุมพินี วิลล์ พระนั่งเกล้า - ริเวอร์วิว",
+                        "ลุมพินี วิลล์ พัฒนาการ - ศรีนครินทร์",
+                        "ลุมพินี วิลล์ รามคำแหง 26",
+                        "ลุมพินี วิลล์ รามคำแหง 60/2 เอ, บี, ซี",
+                        "ลุมพินี วิลล์ รามอินทรา - หลักสี่",
+                        "ลุมพินี วิลล์ ราษฎร์บูรณะ - ริเวอร์วิว 2",
+                        "ลุมพินี วิลล์ ลาซาล - แบริ่ง",
+                        "ลุมพินี วิลล์ ศูนย์วัฒนธรรม",
+                        "ลุมพินี วิลล์ สุขสวัสดิ์ - พระราม 2",
+                        "ลุมพินี วิลล์ สุขุมวิท 101/1-ปุณณวิถี",
+                        "ลุมพินี วิลล์ สุขุมวิท 109 - แบริ่ง",
+                        "ลุมพินี วิลล์ อ่อนนุช - พัฒนาการ",
+                        "ลุมพินี วิลล์ อ่อนนุช - ลาดกระบัง",
+                        "ลุมพินี วิลล์ อ่อนนุช - ลาดกระบัง 2",
+                        "ลุมพินี วิลล์ อ่อนนุช 46 ซี, ดี",
+                        "ลุมพินี วิลล์ อ่อนนุช 46 อี",
+                        "ลุมพินี วิลล์ อ่อนนุช 46 เอ, บี",
+                        "ลุมพินี วิลล์ จรัญ-ไฟฉาย",
+                        "ลุมพินี วิลล์ ราชพฤกษ์ - บางแวก",
+                        "ลุมพินี วิลล์ สุขุมวิท 76-แบริ่ง สเตชั่น",
+                        "ลุมพินี วิลล์ สุขุมวิท 76-แบริ่ง สเตชั่น (2)",
+                        "ลุมพินี วิลล์ นาเกลือ-วงศ์อมาตย์ เอ",
+                        "ลุมพินี วิลล์ นาเกลือ-วงศ์อมาตย์ บี",
+                        "ลุมพินี วิลล์ นาเกลือ-วงศ์อมาตย์ ซี",
+                        "ลุมพินี วิลล์ ลาดพร้าว - โชคชัย 4"
+            ],
+            "SUITE": [
+                        "ลุมพินี สวีท ดินแดง - ราชปรารภ",
+                        "ลุมพินี สวีท สุขุมวิท 41",
+                        "ลุมพินี สวีท พระราม 8",
+                        "ลุมพินี สวีท รัชดา - พระราม 3",
+                        "ลุมพินี สวีท เพชรบุรี - มักกะสัน"
+            ]
+};
+
+        const OTHER_VALUE = '__OTHER__';
+        let pendingProject = ''; // ชื่อโครงการเดิมของงานที่กำลังแก้ไข (ใช้คืนค่าเมื่อเลือก Level ให้งานเก่า)
 
         const STATUS_OPTIONS = [
             'ยังไม่ได้รับ',
@@ -707,6 +763,21 @@
                 .replace(/'/g, '&#039;');
         }
 
+        function levelOrder(task) {
+            return LEVEL_META[task.buildingLevel] ? LEVEL_META[task.buildingLevel].order : 99;
+        }
+
+        function levelSubBadges(task) {
+            const lv = LEVEL_META[task.buildingLevel];
+            const st = SUBTYPE_META[task.subType];
+            const base = 'inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium border';
+            if (!lv && !st) {
+                return `<span class="${base} bg-white text-slate-400 border-dashed border-slate-300">ยังไม่ระบุ Level/ประเภท</span>`;
+            }
+            return (lv ? `<span class="${base} ${lv.badgeClass}">${lv.label}</span>` : '') +
+                   (st ? `<span class="${base} ${st.badgeClass}">${st.label}</span>` : '');
+        }
+
         function formatNoteWithLinks(text) {
             if (!text) return '<span class="text-slate-400 italic">-</span>';
             const escaped = escapeHTML(text);
@@ -783,6 +854,8 @@
                         status: item.status || 'ยังไม่ได้รับ',
                         completedDate: normalizeDateStr(item.completedDate),
                         lastFollowUp: normalizeDateStr(item.lastFollowUp),
+                        buildingLevel: item.buildingLevel || '',
+                        subType: item.subType || '',
                         note: item.note || ''
                     }));
                     localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(tasks));
@@ -959,6 +1032,7 @@
                             <p class="text-xs font-medium text-slate-700 mt-0.5 line-clamp-1" title="${escapeHTML(task.detail)}">
                                 ${escapeHTML(task.detail)}
                             </p>
+                            <div class="flex flex-wrap gap-1 mt-1.5">${levelSubBadges(task)}</div>
 
                             <div class="mt-2 sm:mt-2.5 text-xs text-slate-600 sm:p-2.5 sm:rounded-lg sm:bg-white/90 sm:border sm:border-slate-200/80">
                                 <span class="font-semibold text-slate-700">ประเด็น/สถานะ:</span>
@@ -1015,7 +1089,7 @@
                 if (currentStatusFilter === 'PENDING' && task.status === 'เสร็จสิ้น') return false;
                 if (currentStatusFilter === 'COMPLETED' && task.status !== 'เสร็จสิ้น') return false;
                 if (searchQuery) {
-                    const haystack = `${task.project} ${task.detail} ${task.assignee} ${task.status} ${task.note}`.toLowerCase();
+                    const haystack = `${task.project} ${task.detail} ${task.assignee} ${task.status} ${task.note} ${(LEVEL_META[task.buildingLevel] || {}).label || ''} ${(SUBTYPE_META[task.subType] || {}).label || ''}`.toLowerCase();
                     if (!haystack.includes(searchQuery)) return false;
                 }
                 return true;
@@ -1033,6 +1107,12 @@
                     return (b.startDate || '').localeCompare(a.startDate || '');
                 } else if (sortBy === 'DATE_ASC') {
                     return (a.startDate || '').localeCompare(b.startDate || '');
+                } else if (sortBy === 'LEVEL') {
+                    const la = levelOrder(a), lb = levelOrder(b);
+                    if (la !== lb) return la - lb;
+                    if (a.status === 'เสร็จสิ้น' && b.status !== 'เสร็จสิ้น') return 1;
+                    if (a.status !== 'เสร็จสิ้น' && b.status === 'เสร็จสิ้น') return -1;
+                    return daysB - daysA;
                 } else if (sortBy === 'STATUS') {
                     if (a.status === 'เสร็จสิ้น' && b.status !== 'เสร็จสิ้น') return 1;
                     if (a.status !== 'เสร็จสิ้น' && b.status === 'เสร็จสิ้น') return -1;
@@ -1104,6 +1184,7 @@
                         </td>
                         <td class="py-3.5 px-4 font-semibold text-slate-900 min-w-[160px]">
                             ${escapeHTML(task.project)}
+                            <div class="flex flex-wrap gap-1 mt-1.5 font-normal">${levelSubBadges(task)}</div>
                         </td>
                         <td class="py-3.5 px-4 text-slate-700 min-w-[180px]">
                             ${escapeHTML(task.detail)}
@@ -1150,6 +1231,7 @@
                             ${durationBadge}
                         </div>
                         <div class="mt-2 font-bold text-slate-900 text-sm">${escapeHTML(task.project)}</div>
+                        <div class="flex flex-wrap gap-1 mt-1">${levelSubBadges(task)}</div>
                         <div class="text-xs text-slate-700 mt-0.5">${escapeHTML(task.detail)}</div>
                         <div class="mt-2 text-xs text-slate-600">
                             <div>ติดตาม: <span class="font-medium">${escapeHTML(task.assignee || '-')}</span></div>
@@ -1293,7 +1375,11 @@
                 title.textContent = 'แก้ไขรายละเอียดงาน';
                 document.getElementById('taskId').value = task.id;
                 document.getElementById('taskCategory').value = task.category;
-                document.getElementById('taskProject').value = task.project;
+                pendingProject = task.project || '';
+                document.getElementById('taskLevel').value = task.buildingLevel || '';
+                refreshProjectOptions(task.buildingLevel ? task.project : '');
+                const stRadio = document.querySelector(`input[name="taskSubType"][value="${task.subType || 'UNIT'}"]`);
+                if (stRadio) stRadio.checked = true;
                 document.getElementById('taskDetail').value = task.detail;
                 document.getElementById('taskAssignee').value = task.assignee === '-' ? '' : task.assignee;
                 document.getElementById('taskStartDate').value = normalizeDateStr(task.startDate);
@@ -1303,6 +1389,8 @@
                 document.getElementById('taskLastFollowUp').value = normalizeDateStr(task.lastFollowUp);
             } else {
                 title.textContent = 'เพิ่มรายการงานใหม่';
+                pendingProject = '';
+                refreshProjectOptions('');
                 document.getElementById('taskId').value = '';
                 document.getElementById('taskStartDate').value = getTodayStr();
                 document.getElementById('taskStatus').value = 'ยังไม่ได้รับ';
@@ -1311,6 +1399,64 @@
 
             modal.classList.remove('hidden');
             if (window.lucide && typeof window.lucide.createIcons === 'function') { window.lucide.createIcons(); }
+        }
+
+        // สร้างตัวเลือกโครงการตาม Level ที่เลือก (selected = ชื่อโครงการที่ต้องการให้เลือกไว้)
+        function refreshProjectOptions(selected = '') {
+            const level = document.getElementById('taskLevel').value;
+            const sel = document.getElementById('taskProject');
+            const custom = document.getElementById('taskProjectCustom');
+
+            if (!level) {
+                sel.innerHTML = '<option value="">เลือก Level ตึกก่อน</option>';
+                sel.disabled = true;
+                custom.value = '';
+                handleProjectChange();
+                return;
+            }
+
+            const list = LEVEL_PROJECTS[level] || [];
+            sel.disabled = false;
+            sel.innerHTML = '<option value="">-- เลือกโครงการ --</option>' +
+                list.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('') +
+                `<option value="${OTHER_VALUE}">อื่นๆ (พิมพ์เอง)</option>`;
+
+            custom.value = '';
+            if (selected) {
+                if (list.includes(selected)) {
+                    sel.value = selected;
+                } else {
+                    sel.value = OTHER_VALUE;
+                    custom.value = selected;
+                }
+            }
+            handleProjectChange();
+        }
+
+        function handleProjectChange() {
+            const sel = document.getElementById('taskProject');
+            const custom = document.getElementById('taskProjectCustom');
+            const isOther = sel.value === OTHER_VALUE;
+            custom.classList.toggle('hidden', !isOther);
+            custom.required = isOther;
+            if (!isOther) custom.value = '';
+        }
+
+        // เปลี่ยน Level แล้วรายชื่อโครงการจะเหลือเฉพาะของ Level นั้น
+        function handleLevelChange() {
+            const level = document.getElementById('taskLevel').value;
+            const sel = document.getElementById('taskProject');
+            const custom = document.getElementById('taskProjectCustom');
+
+            // ชื่อที่พิมพ์เองไว้แล้ว ให้คงไว้ตอนสลับ Level
+            let keep = (sel.value === OTHER_VALUE && custom.value.trim()) ? custom.value.trim() : '';
+
+            // งานเดิม: คืนชื่อโครงการเดิมถ้าอยู่ใน Level นี้ หรือเป็นรหัส/ชื่อที่ไม่อยู่ในรายการใดเลย
+            if (!keep && pendingProject) {
+                const inAnyList = Object.values(LEVEL_PROJECTS).some(l => l.includes(pendingProject));
+                if (!inAnyList || (LEVEL_PROJECTS[level] || []).includes(pendingProject)) keep = pendingProject;
+            }
+            refreshProjectOptions(keep);
         }
 
         function closeTaskModal() {
@@ -1332,7 +1478,11 @@
 
             const id = document.getElementById('taskId').value;
             const category = document.getElementById('taskCategory').value;
-            const project = document.getElementById('taskProject').value.trim();
+            const buildingLevel = document.getElementById('taskLevel').value;
+            const subType = (document.querySelector('input[name="taskSubType"]:checked') || {}).value || 'UNIT';
+            const projSel = document.getElementById('taskProject').value;
+            const project = (projSel === OTHER_VALUE ? document.getElementById('taskProjectCustom').value : projSel).trim();
+            if (!project) { showToast('กรุณาระบุชื่อโครงการ', 'error'); return; }
             const detail = document.getElementById('taskDetail').value.trim();
             const assignee = document.getElementById('taskAssignee').value.trim() || '-';
             const startDate = document.getElementById('taskStartDate').value;
@@ -1351,7 +1501,7 @@
 
             if (id) {
                 const updatedTask = {
-                    id, category, project, detail, assignee, startDate, status, completedDate, lastFollowUp, note
+                    id, category, project, detail, assignee, startDate, status, completedDate, lastFollowUp, note, buildingLevel, subType
                 };
                 const idx = tasks.findIndex(t => t.id === id);
                 if (idx !== -1) tasks[idx] = updatedTask;
@@ -1361,7 +1511,7 @@
             } else {
                 const newTask = {
                     id: 'task-' + Date.now(),
-                    category, project, detail, assignee, startDate, status, completedDate, lastFollowUp, note
+                    category, project, detail, assignee, startDate, status, completedDate, lastFollowUp, note, buildingLevel, subType
                 };
                 tasks.unshift(newTask);
 
@@ -1438,6 +1588,8 @@
         function exportCSV() {
             const headers = [
                 'หมวดหมู่งาน',
+                'Level ตึก',
+                'ประเภทงานย่อย',
                 'โครงการ',
                 'รายละเอียดงาน/ห้อง',
                 'ผู้รับผิดชอบ/ติดตามไปยัง',
@@ -1453,6 +1605,8 @@
                 const days = calculateDaysElapsed(t);
                 return [
                     catName,
+                    (LEVEL_META[t.buildingLevel] || {}).label || '-',
+                    (SUBTYPE_META[t.subType] || {}).label || '-',
                     t.project,
                     t.detail,
                     t.assignee,
