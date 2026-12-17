@@ -881,12 +881,15 @@
             const container = document.getElementById('pendingInsightsContainer');
             const badgeCount = document.getElementById('pendingBadgeCount');
 
-            const pendingTasks = tasks
+            const allPendingTasks = tasks
                 .filter(t => t.status !== 'เสร็จสิ้น')
                 .map(t => ({ ...t, daysElapsed: calculateDaysElapsed(t) }))
                 .sort((a, b) => b.daysElapsed - a.daysElapsed);
 
-            badgeCount.textContent = `${pendingTasks.length} รายการที่ค้าง`;
+            const pendingTasks = allPendingTasks.slice(0, 3);
+            badgeCount.textContent = allPendingTasks.length > 3
+                ? `Top 3 จาก ${allPendingTasks.length} รายการที่ค้าง`
+                : `${allPendingTasks.length} รายการที่ค้าง`;
 
             if (pendingTasks.length === 0) {
                 container.innerHTML = `
@@ -1338,7 +1341,8 @@
                 ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
             });
 
-            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const csvContent = '﻿' + [headers.join(','), ...rows].join('
+');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
 
