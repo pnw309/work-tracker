@@ -781,14 +781,13 @@
         }
 
         function levelSubBadges(task) {
-            const lv = LEVEL_META[task.buildingLevel];
+            // แสดงเฉพาะประเภทห้องชุด/ส่วนกลาง (Level ตึกใช้ตอนเพิ่มงานและเรียงลำดับเท่านั้น)
             const st = SUBTYPE_META[task.subType];
             const base = 'inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium border';
-            if (!lv && !st) {
-                return `<span class="${base} bg-white text-slate-400 border-dashed border-slate-300">ยังไม่ระบุ Level/ประเภท</span>`;
+            if (!st) {
+                return `<span class="${base} bg-white text-slate-400 border-dashed border-slate-300">ยังไม่ระบุประเภท</span>`;
             }
-            return (lv ? `<span class="${base} ${lv.badgeClass}">${lv.label}</span>` : '') +
-                   (st ? `<span class="${base} ${st.badgeClass}">${st.label}</span>` : '');
+            return `<span class="${base} ${st.badgeClass}">${st.label}</span>`;
         }
 
         function formatNoteWithLinks(text) {
