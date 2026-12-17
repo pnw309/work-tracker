@@ -201,7 +201,7 @@
                 <button id="viewAllPendingBtn" onclick="showAllPending()" class="hidden self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">ดูทั้งหมด ↓</button>
             </div>
 
-            <div id="pendingInsightsContainer" class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div id="pendingInsightsContainer" class="p-3 sm:p-5 flex overflow-x-auto snap-x snap-mandatory gap-3 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4 md:overflow-visible md:snap-none">
                 <!-- Populated dynamically -->
             </div>
         </section>
@@ -919,7 +919,7 @@
 
             if (pendingTasks.length === 0) {
                 container.innerHTML = `
-                    <div class="col-span-full py-6 text-center bg-emerald-50/50 rounded-xl border border-emerald-100">
+                    <div class="col-span-full w-full py-6 text-center bg-emerald-50/50 rounded-xl border border-emerald-100">
                         <p class="text-sm font-semibold text-emerald-700">🎉 เคลียร์งานครบทุกรายการแล้ว ไม่มีงานค้าง!</p>
                     </div>
                 `;
@@ -942,7 +942,7 @@
                 const catMeta = CATEGORY_META[task.category] || CATEGORY_META.SURVEY;
 
                 return `
-                    <div class="p-3 sm:p-4 rounded-xl border ${borderClass} shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-3">
+                    <div class="shrink-0 w-[85%] snap-start md:w-auto md:shrink p-3 sm:p-4 rounded-xl border ${borderClass} shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-3">
                         <div>
                             <div class="flex items-start justify-between gap-2">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${catMeta.badgeClass}">
