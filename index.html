@@ -48,7 +48,7 @@
 
     <!-- Top Navigation Bar -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-4">
                 <div class="flex items-center gap-3">
                     <div class="bg-blue-600 text-white p-2.5 rounded-xl shadow-md shadow-blue-200">
@@ -95,7 +95,7 @@
 
     <!-- Setup Warning Banner (Shown if Google Apps Script URL is not set) -->
     <div id="setupBanner" class="hidden bg-amber-50 border-b border-amber-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-amber-900">
+        <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-amber-900">
             <div class="flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
                 <span>ยังไม่ได้ใส่ลิงก์ Google Apps Script (ขณะนี้กำลังแสดงข้อมูลตัวอย่างในเครื่อง)</span>
@@ -107,7 +107,7 @@
     </div>
 
     <!-- Main Container -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
         <!-- Date Context Banner -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-sm gap-2">
@@ -199,6 +199,7 @@
                     0 รายการที่ค้าง
                 </span>
                 <button id="viewAllPendingBtn" onclick="showAllPending()" class="hidden self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">ดูทั้งหมด ↓</button>
+                <button id="togglePendingBtn" onclick="togglePending()" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">ซ่อน ▲</button>
             </div>
 
             <div id="pendingInsightsContainer" class="p-3 sm:p-5 flex overflow-x-auto snap-x snap-mandatory gap-3 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4 md:overflow-visible md:snap-none">
@@ -243,17 +244,17 @@
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 md:max-w-lg">
                     <div class="relative flex-1">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="searchInput" oninput="renderApp()" placeholder="ค้นหาโครงการ, ห้อง, ผู้ติดต่อ, ประเด็นติดค้าง..." class="w-full pl-10 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                        <input type="text" id="searchInput" oninput="resetPagingAndRender()" placeholder="ค้นหาโครงการ, ห้อง, ผู้ติดต่อ, ประเด็นติดค้าง..." class="w-full pl-10 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
                         <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
 
-                    <select id="assigneeFilter" onchange="renderApp()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                    <select id="assigneeFilter" onchange="resetPagingAndRender()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                         <option value="ALL">ผู้รับผิดชอบ: ทั้งหมด</option>
                     </select>
 
-                    <select id="sortSelect" onchange="renderApp()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    <select id="sortSelect" onchange="resetPagingAndRender()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                         <option value="PENDING_DESC">เรียง: ค้างนานสุด → น้อยสุด</option>
                         <option value="DATE_DESC">เรียง: วันที่ล่าสุด → เก่าสุด</option>
                         <option value="DATE_ASC">เรียง: วันที่เก่าสุด → ล่าสุด</option>
@@ -276,7 +277,7 @@
                             <th class="py-3.5 px-4 text-center whitespace-nowrap">ระยะเวลาค้าง</th>
                             <th class="py-3.5 px-4">สถานะ</th>
                             <th class="py-3.5 px-4">ประเด็นที่ติดค้าง / หมายเหตุ</th>
-                            <th class="py-3.5 px-4 text-right">จัดการ</th>
+                            <th class="py-3.5 px-4 text-right sticky right-0 z-10 bg-slate-50 shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.15)]">จัดการ</th>
                         </tr>
                     </thead>
                     <tbody id="taskTableBody" class="divide-y divide-slate-100 text-sm">
@@ -285,6 +286,16 @@
                 </table>
             </div>
             <div id="taskCards" class="md:hidden divide-y divide-slate-100"></div>
+
+            <!-- Load more bar -->
+            <div id="loadMoreBar" class="hidden px-4 py-3 border-t border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row items-center justify-between gap-2">
+                <span id="loadMoreInfo" class="text-xs text-slate-500"></span>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button id="loadMoreBtn" onclick="loadMore()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors">แสดงเพิ่ม 20 รายการ</button>
+                    <button id="loadAllBtn" onclick="loadAll()" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-200/70 transition-colors">แสดงทั้งหมด</button>
+                    <button id="showLessBtn" onclick="showLess()" class="hidden px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-200/70 transition-colors">แสดงน้อยลง ↑</button>
+                </div>
+            </div>
 
             <!-- Empty State -->
             <div id="emptyState" class="hidden py-12 px-4 text-center">
@@ -687,7 +698,9 @@
 
         let tasks = [];
         let currentCategoryFilter = 'ALL';
-        let currentStatusFilter = 'ALL';
+        let currentStatusFilter = 'PENDING'; // ตั้งต้นที่เฉพาะงานค้าง
+        const PAGE_SIZE = 20;
+        let visibleLimit = PAGE_SIZE;
 
         function getScriptUrl() {
             if (DEFAULT_SCRIPT_URL && DEFAULT_SCRIPT_URL.startsWith('http')) {
@@ -1125,12 +1138,14 @@
                 tbody.innerHTML = '';
                 document.getElementById('taskCards').innerHTML = '';
                 emptyState.classList.remove('hidden');
+                document.getElementById('loadMoreBar').classList.add('hidden');
                 return;
             }
 
             emptyState.classList.add('hidden');
+            updateLoadMoreBar(filtered.length);
 
-            const rendered = filtered.map(task => {
+            const rendered = filtered.slice(0, visibleLimit).map(task => {
                 const isCompleted = task.status === 'เสร็จสิ้น';
                 const days = calculateDaysElapsed(task);
                 const catMeta = CATEGORY_META[task.category] || CATEGORY_META.SURVEY;
@@ -1176,7 +1191,7 @@
                 ).join('');
 
                 const rowHtml = `
-                    <tr class="hover:bg-slate-50/90 transition-colors ${isCompleted ? 'bg-slate-50/40' : ''}">
+                    <tr class="group hover:bg-slate-50/90 transition-colors ${isCompleted ? 'bg-slate-50/40' : ''}">
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium border ${catMeta.badgeClass}">
                                 ${catMeta.short}
@@ -1210,7 +1225,7 @@
                         <td class="py-3.5 px-4 text-xs text-slate-600 min-w-[200px] max-w-xs">
                             ${formatNoteWithLinks(task.note)}
                         </td>
-                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap sticky right-0 z-10 bg-white group-hover:bg-slate-50 shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.15)]">
                             <div class="inline-flex items-center gap-1">
                                 ${extraBtns}
                                 <button onclick="openTaskModal('${task.id}')" title="แก้ไขข้อมูล" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
@@ -1308,6 +1323,7 @@
         // ==========================================
         function setCategoryFilter(cat) {
             currentCategoryFilter = cat;
+            visibleLimit = PAGE_SIZE;
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 const isSelected = btn.getAttribute('data-cat') === cat;
                 const badge = btn.querySelector('span:last-child');
@@ -1328,6 +1344,7 @@
 
         function setStatusFilter(status) {
             currentStatusFilter = status;
+            visibleLimit = PAGE_SIZE;
             document.querySelectorAll('.status-pill').forEach(btn => {
                 btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm', 'font-semibold');
                 btn.classList.add('text-slate-600', 'font-medium');
@@ -1338,8 +1355,31 @@
             renderApp();
         }
 
+        function resetPagingAndRender() {
+            visibleLimit = PAGE_SIZE;
+            renderApp();
+        }
+
+        function loadMore() { visibleLimit += PAGE_SIZE; renderApp(); }
+        function loadAll() { visibleLimit = Infinity; renderApp(); }
+        function showLess() { visibleLimit = PAGE_SIZE; renderApp(); }
+
+        function updateLoadMoreBar(total) {
+            const bar = document.getElementById('loadMoreBar');
+            const shown = Math.min(total, visibleLimit);
+            const remaining = total - shown;
+            bar.classList.toggle('hidden', total <= PAGE_SIZE);
+            document.getElementById('loadMoreInfo').textContent = `แสดง ${shown} จาก ${total} รายการ`;
+            const moreBtn = document.getElementById('loadMoreBtn');
+            moreBtn.textContent = `แสดงเพิ่ม ${Math.min(PAGE_SIZE, remaining)} รายการ`;
+            moreBtn.classList.toggle('hidden', remaining <= 0);
+            document.getElementById('loadAllBtn').classList.toggle('hidden', remaining <= 0);
+            document.getElementById('showLessBtn').classList.toggle('hidden', !(shown > PAGE_SIZE));
+        }
+
         function clearSearch() {
             document.getElementById('searchInput').value = '';
+            visibleLimit = PAGE_SIZE;
             renderApp();
         }
 
@@ -1636,6 +1676,22 @@
         // ==========================================
         // 8. TOAST & INIT
         // ==========================================
+        const PENDING_COLLAPSE_KEY = 'work_tracker_pending_collapsed_v1';
+
+        function applyPendingCollapse() {
+            let collapsed = false;
+            try { collapsed = localStorage.getItem(PENDING_COLLAPSE_KEY) === '1'; } catch (e) {}
+            document.getElementById('pendingInsightsContainer').style.display = collapsed ? 'none' : '';
+            document.getElementById('togglePendingBtn').textContent = collapsed ? 'แสดง ▼' : 'ซ่อน ▲';
+        }
+
+        function togglePending() {
+            let collapsed = false;
+            try { collapsed = localStorage.getItem(PENDING_COLLAPSE_KEY) === '1'; } catch (e) {}
+            try { localStorage.setItem(PENDING_COLLAPSE_KEY, collapsed ? '0' : '1'); } catch (e) {}
+            applyPendingCollapse();
+        }
+
         let toastTimeout;
         function showToast(message, type = 'success') {
             const toast = document.getElementById('toast');
@@ -1663,6 +1719,8 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            setStatusFilter(currentStatusFilter); // ทำให้ปุ่มสถานะตรงกับค่าตั้งต้น
+            applyPendingCollapse();
             fetchTasksFromCloud(false);
         });
     </script>
